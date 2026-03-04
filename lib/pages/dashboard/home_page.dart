@@ -90,8 +90,8 @@ class _HomePageState extends State<HomePage> {
         borderRadius: BorderRadius.circular(100),
         child: Container(
           height: 35,
-          margin: const EdgeInsets.only(right: 8),
-          padding: EdgeInsets.symmetric(horizontal: defaultMargin, vertical: 2),
+          margin: const EdgeInsets.only(right: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
           decoration: BoxDecoration(
             color: kPrimaryV2Color,
             borderRadius: BorderRadius.circular(100),
