@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:tracking/theme.dart';
 
@@ -42,9 +42,7 @@ class CashflowLoading extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(
-            height: 25,
-          ),
+          const SizedBox(height: 25),
           Shimmer.fromColors(
             baseColor: kLineDarkColor,
             highlightColor: kWhiteColor,
@@ -57,9 +55,7 @@ class CashflowLoading extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 10),
           Shimmer.fromColors(
             baseColor: kLineDarkColor,
             highlightColor: kWhiteColor,

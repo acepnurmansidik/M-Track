@@ -1,3 +1,5 @@
+import 'package:tracking/utils/http_helper.dart';
+
 class ReffParamModelProps {
   bool success;
   String message;
@@ -11,11 +13,11 @@ class ReffParamModelProps {
 
   factory ReffParamModelProps.fromJson(Map<String, dynamic> json) {
     return ReffParamModelProps(
-      success: json["success"],
-      message: json["message"],
-      data: (json["data"] as List<dynamic>)
-          .map((item) => ReffParamDaum.fromJson(item))
-          .toList(),
+      success: parseBool(json["success"]),
+      message: parseString(json["message"]),
+      data: parseList(
+        json["data"],
+      ).map((item) => ReffParamDaum.fromJson(parseMap(item))).toList(),
     );
   }
 }
@@ -39,14 +41,14 @@ class ReffParamDaum {
 
   factory ReffParamDaum.fromJson(Map<String, dynamic> json) {
     return ReffParamDaum(
-      sId: json['_id'],
-      value: json['value'],
-      type: json['type'],
-      description: json['description'],
-      createdAt: json['createdAt'],
-      children: (json["children"] as List<dynamic>)
-          .map((item) => ChildrenDaum.fromJson(item))
-          .toList(),
+      sId: parseString(json['_id']),
+      value: parseString(json['value']),
+      type: parseString(json['type']),
+      description: parseString(json['description']),
+      createdAt: parseString(json['createdAt']),
+      children: parseList(
+        json["children"],
+      ).map((item) => ChildrenDaum.fromJson(parseMap(item))).toList(),
     );
   }
 }
@@ -56,17 +58,13 @@ class ChildrenDaum {
   final String value;
   final String type;
 
-  ChildrenDaum({
-    required this.sId,
-    required this.value,
-    required this.type,
-  });
+  ChildrenDaum({required this.sId, required this.value, required this.type});
 
   factory ChildrenDaum.fromJson(Map<String, dynamic> json) {
     return ChildrenDaum(
-      sId: json['_id'],
-      value: json['value'],
-      type: json['type'],
+      sId: parseString(json['_id']),
+      value: parseString(json['value']),
+      type: parseString(json['type']),
     );
   }
 }

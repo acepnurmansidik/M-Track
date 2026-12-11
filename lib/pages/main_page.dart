@@ -1,6 +1,6 @@
 import "dart:async";
 
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 import "package:tracking/cubit/action_delete/action_delete_cubit.dart";
 import "package:tracking/cubit/page_cubit.dart";
@@ -24,9 +24,16 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
+  static const double _navbarHeight = 53;
+
   int _timeCount = 5;
   Timer? _timer;
   String idTrx = "";
+
+  // Subscription harus di-cancel saat dispose agar tidak terjadi memory leak
+  // dan pemanggilan context setelah widget tidak lagi aktif (crash).
+  StreamSubscription<TransactionState>? _transactionSubscription;
+  StreamSubscription<ActionDeleteState>? _actionDeleteSubscription;
 
   @override
   void initState() {
@@ -38,25 +45,36 @@ class _MainPageState extends State<MainPage> {
     context.read<TransactionCubit>().fetchInitiate();
 
     // Listen transaction success to refresh data
-    context.read<TransactionCubit>().stream.listen((state) {
+    final transactionCubit = context.read<TransactionCubit>();
+    _transactionSubscription = transactionCubit.stream.listen((state) {
       if (state is TransactionActionSuccess) {
-        context.read<TransactionCubit>().fetchInitiate();
+        transactionCubit.fetchInitiate();
       }
     });
 
     // Listen ActionDeleteCubit to start timer when isActive true
-    context.read<ActionDeleteCubit>().stream.listen((state) {
-      if (state.isActive) {
-        _startNotificationTimer();
-      } else {
-        _cancelNotification();
-      }
-    });
+    _actionDeleteSubscription = context.read<ActionDeleteCubit>().stream.listen(
+      (state) {
+        if (!mounted) return;
+        if (state.isActive) {
+          _startNotificationTimer();
+        } else if (state is ActionDeleteFailed) {
+          _cancelNotification();
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.error)));
+        } else {
+          _cancelNotification();
+        }
+      },
+    );
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _transactionSubscription?.cancel();
+    _actionDeleteSubscription?.cancel();
     super.dispose();
   }
 
@@ -68,18 +86,26 @@ class _MainPageState extends State<MainPage> {
       _timeCount = 5;
     });
 
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) async {
       if (_timeCount == 0) {
         timer.cancel();
         if (!mounted) return;
         setState(() {
           _timeCount = 5;
         });
-        context.read<ActionDeleteCubit>().deleteData();
-        context.read<ActionDeleteCubit>().deactivate();
-        context.read<TransactionCubit>().fetchInitiate();
-        context.read<WalletCubit>().fetchUserWallet();
-        context.read<ChartCategoriesCubit>().fetchInitate("1Y");
+
+        final transactionCubit = context.read<TransactionCubit>();
+        final walletCubit = context.read<WalletCubit>();
+        final chartCategoriesCubit = context.read<ChartCategoriesCubit>();
+
+        // Tunggu proses hapus selesai dulu baru refresh data,
+        // agar data yang dihapus tidak muncul kembali.
+        await context.read<ActionDeleteCubit>().deleteData();
+        if (!mounted) return;
+
+        transactionCubit.fetchInitiate();
+        walletCubit.fetchUserWallet();
+        chartCategoriesCubit.fetchInitate("1Y");
       } else {
         if (!mounted) return;
         setState(() {
@@ -101,33 +127,34 @@ class _MainPageState extends State<MainPage> {
   @override
   Widget build(BuildContext context) {
     final isActive = context.watch<ActionDeleteCubit>().state.isActive;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
       backgroundColor: kBaseColors,
       body: Stack(
         children: [
           SizedBox(
-            height: MediaQuery.of(context).size.height - 53,
+            height:
+                MediaQuery.sizeOf(context).height - _navbarHeight - bottomInset,
             width: double.infinity,
             child: switch (context.watch<PageCubit>().state) {
               0 => const HomePage(),
               1 => const WalletPage(),
               2 => const ActivityPage(),
-              3 => const ProfilePage(),
-              int() => throw UnimplementedError(),
+              _ => const ProfilePage(),
             },
           ),
           const Align(
             alignment: Alignment.bottomCenter,
             child: CustomButtomNavbar(),
           ),
-          if (isActive) _buildNotificationTimer(),
+          if (isActive) _buildNotificationTimer(bottomInset),
         ],
       ),
     );
   }
 
-  Widget _buildNotificationTimer() {
+  Widget _buildNotificationTimer(double bottomInset) {
     return Align(
       alignment: Alignment.bottomCenter,
       child: GestureDetector(
@@ -137,8 +164,8 @@ class _MainPageState extends State<MainPage> {
         },
         child: Container(
           height: 45,
-          width: MediaQuery.of(context).size.width / 1.12,
-          margin: const EdgeInsets.only(bottom: 90),
+          width: MediaQuery.sizeOf(context).width / 1.12,
+          margin: EdgeInsets.only(bottom: 90 + bottomInset),
           padding: EdgeInsets.symmetric(horizontal: defaultMargin),
           decoration: BoxDecoration(
             color: kBackgroundNotifColor,
@@ -174,10 +201,7 @@ class _MainPageState extends State<MainPage> {
                   ),
                 ],
               ),
-              Text(
-                "Undo",
-                style: darkBlueTextStyle.copyWith(fontSize: 14),
-              ),
+              Text("Undo", style: darkBlueTextStyle.copyWith(fontSize: 14)),
             ],
           ),
         ),

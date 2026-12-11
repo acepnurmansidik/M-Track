@@ -1,17 +1,15 @@
-// ignore_for_file: must_be_immutable, body_might_complete_normally_nullable
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/theme.dart';
 import 'package:tracking/widgets/slide_edit_backgroud.dart';
 import 'package:tracking/widgets/slide_remove_backgroud.dart';
 
 class NotificationItem extends StatelessWidget {
-  String sId;
-  String title;
-  String titleHighlight;
-  String timestamp;
+  final String sId;
+  final String title;
+  final String titleHighlight;
+  final String timestamp;
 
-  NotificationItem({
+  const NotificationItem({
     super.key,
     required this.sId,
     required this.title,
@@ -30,22 +28,19 @@ class NotificationItem extends StatelessWidget {
         if (direction == DismissDirection.endToStart) {
           // Dragged to the left
           // return cancelBtn(true, sId);
-          return;
-        } else {
-          // Dragged to the right
-          // return cancelBtn(false);
+          return false;
         }
+        // Dragged to the right
+        // return cancelBtn(false);
+        return false;
       },
       child: Container(
         height: 95,
         width: MediaQuery.of(context).size.width,
-        padding: EdgeInsets.symmetric(
-          horizontal: defaultMargin,
-          vertical: 10,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: defaultMargin, vertical: 10),
         decoration: BoxDecoration(
           border: Border(
-            top: BorderSide(color: kGreyColor.withOpacity(.5), width: .5),
+            top: BorderSide(color: kGreyColor.withValues(alpha: .5), width: .5),
             bottom: BorderSide.none,
           ),
         ),
@@ -59,7 +54,7 @@ class NotificationItem extends StatelessWidget {
               margin: const EdgeInsets.only(top: 4),
               decoration: BoxDecoration(
                 border: Border.all(
-                  color: kGreyColor.withOpacity(.5),
+                  color: kGreyColor.withValues(alpha: .5),
                   width: .5,
                 ),
                 borderRadius: BorderRadius.circular(10),
@@ -90,8 +85,9 @@ class NotificationItem extends StatelessWidget {
                         children: [
                           TextSpan(
                             text: ' $titleHighlight',
-                            style:
-                                blackTextStyle.copyWith(fontWeight: semibold),
+                            style: blackTextStyle.copyWith(
+                              fontWeight: semibold,
+                            ),
                           ),
                         ],
                       ),
@@ -105,10 +101,10 @@ class NotificationItem extends StatelessWidget {
                     style: greyTextStyle.copyWith(),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                  )
+                  ),
                 ],
               ),
-            )
+            ),
           ],
         ),
       ),

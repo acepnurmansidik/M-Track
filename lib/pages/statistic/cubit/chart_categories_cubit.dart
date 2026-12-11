@@ -8,13 +8,20 @@ part 'chart_categories_state.dart';
 class ChartCategoriesCubit extends Cubit<ChartCategoriesState> {
   ChartCategoriesCubit() : super(ChartCategoriesInitial());
 
-  void fetchInitate(String periodeFilter) async {
+  /// Menyimpan filter terakhir agar response lama (race condition saat user
+  /// berpindah filter dengan cepat) tidak menimpa data terbaru.
+  String _lastFilter = '';
+
+  Future<void> fetchInitate(String periodeFilter) async {
+    _lastFilter = periodeFilter;
     try {
       emit(ChartCategoriesLoading());
-      final categoryPeriode =
-          await ChartCategoryService().getChartCategoriesPeriode(periodeFilter);
+      final categoryPeriode = await ChartCategoryService()
+          .getChartCategoriesPeriode(periodeFilter);
+      if (isClosed || periodeFilter != _lastFilter) return;
       emit(ChartCategoriesSuccess(categoryPeriode: categoryPeriode));
     } catch (e) {
+      if (isClosed || periodeFilter != _lastFilter) return;
       emit(ChartCategoriesFailed(e.toString()));
     }
   }

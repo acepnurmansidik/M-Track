@@ -1,3 +1,5 @@
+import 'package:tracking/utils/http_helper.dart';
+
 class ActivityCategoryModel {
   final Map<String, dynamic> income;
   final Map<String, dynamic> outcome;
@@ -13,13 +15,15 @@ class ActivityCategoryModel {
 
   factory ActivityCategoryModel.fromJson(Map<String, dynamic> json) {
     return ActivityCategoryModel(
-      income: json["income"],
-      outcome: json["outcome"],
-      dataChart: (json["data_chart"] as List<dynamic>)
-          .map((item) => DataChartActivityCategoryModel.fromJson(item))
+      income: parseMap(json["income"]),
+      outcome: parseMap(json["outcome"]),
+      dataChart: parseList(json["data_chart"])
+          .map(
+            (item) => DataChartActivityCategoryModel.fromJson(parseMap(item)),
+          )
           .toList(),
-      listData: (json["list_data"] as List<dynamic>)
-          .map((item) => DataActivityCategoryModel.fromJson(item))
+      listData: parseList(json["list_data"])
+          .map((item) => DataActivityCategoryModel.fromJson(parseMap(item)))
           .toList(),
     );
   }
@@ -42,11 +46,11 @@ class DataActivityCategoryModel {
 
   factory DataActivityCategoryModel.fromJson(Map<String, dynamic> json) {
     return DataActivityCategoryModel(
-      id: json['_id'],
-      name: json['name'],
-      totalCategory: json['total_category'],
-      totalCount: json['total_count'],
-      imageUrl: json['image_url'],
+      id: parseString(json['_id']),
+      name: parseString(json['name']),
+      totalCategory: parseInt(json['total_category']),
+      totalCount: parseInt(json['total_count']),
+      imageUrl: parseString(json['image_url']),
     );
   }
 }
@@ -66,10 +70,10 @@ class DataChartActivityCategoryModel {
 
   factory DataChartActivityCategoryModel.fromJson(Map<String, dynamic> json) {
     return DataChartActivityCategoryModel(
-      date: json['date'],
-      income: json['income'],
-      outcome: json['outcome'],
-      month: json['month'],
+      date: parseString(json['date']),
+      income: parseInt(json['income']),
+      outcome: parseInt(json['outcome']),
+      month: parseString(json['month']),
     );
   }
 }
@@ -89,12 +93,12 @@ class CategoryActivityResponse {
 
   factory CategoryActivityResponse.fromJson(Map<String, dynamic> json) {
     return CategoryActivityResponse(
-      code: json['_id'],
-      status: json['description'],
-      message: json['icon'],
-      data: (json['list_data'] as List<dynamic>)
-          .map((e) => CategoryActivityDataModel.fromJson(e))
-          .toList(),
+      code: parseInt(json['_id']),
+      status: parseBool(json['description']),
+      message: parseString(json['icon']),
+      data: parseList(
+        json['list_data'],
+      ).map((e) => CategoryActivityDataModel.fromJson(parseMap(e))).toList(),
     );
   }
 }
@@ -116,11 +120,11 @@ class CategoryActivityDataModel {
 
   factory CategoryActivityDataModel.fromJson(Map<String, dynamic> json) {
     return CategoryActivityDataModel(
-      id: json['_id'],
-      name: json['name'],
-      totalCategory: json['total_category'],
-      totalCount: json['total_count'],
-      imageUrl: json['image_url'],
+      id: parseString(json['_id']),
+      name: parseString(json['name']),
+      totalCategory: parseInt(json['total_category']),
+      totalCount: parseInt(json['total_count']),
+      imageUrl: parseString(json['image_url']),
     );
   }
 }

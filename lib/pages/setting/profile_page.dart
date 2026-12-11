@@ -1,6 +1,4 @@
-// ignore_for_file: unused_element
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:tracking/cubit/user/user_cubit.dart';
@@ -19,14 +17,14 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: EdgeInsets.symmetric(horizontal: defaultMargin),
+      padding: EdgeInsets.only(
+        left: defaultMargin,
+        right: defaultMargin,
+        // Hormati status bar / notch / Dynamic Island di iOS & Android.
+        top: MediaQuery.paddingOf(context).top,
+      ),
       children: [
         _titleSection(),
         _personalSection(),
@@ -48,7 +46,7 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ],
           ),
-        )
+        ),
       ],
     );
   }
@@ -126,7 +124,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           style: greyTextStyle.copyWith(
                             fontSize: 45,
                             fontWeight: semibold,
-                            color: kPrimaryV2Color.withOpacity(.9),
+                            color: kPrimaryV2Color.withValues(alpha: .9),
                           ),
                         ),
                       ),
@@ -145,10 +143,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: kWhiteColor,
-                            border: Border.all(
-                              width: .2,
-                              color: kGreyColor,
-                            ),
+                            border: Border.all(width: .2, color: kGreyColor),
                           ),
                           child: Icon(
                             Icons.camera_alt,
@@ -163,7 +158,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 Container(
                   margin: const EdgeInsets.only(bottom: 5),
                   child: Text(
-                    toTitleCase(state.userProfile.data.name) ?? "",
+                    toTitleCase(state.userProfile.data.name),
                     style: blackTextStyle.copyWith(
                       fontSize: 20,
                       color: kBlackColor,
@@ -172,12 +167,16 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                 ),
                 Text.rich(
-                  TextSpan(children: [
-                    const TextSpan(text: "Joined "),
-                    TextSpan(text: state.userProfile.data.joinedAt),
-                  ]),
-                  style:
-                      blackTextStyle.copyWith(fontSize: 14, color: kGreyColor),
+                  TextSpan(
+                    children: [
+                      const TextSpan(text: "Joined "),
+                      TextSpan(text: state.userProfile.data.joinedAt),
+                    ],
+                  ),
+                  style: blackTextStyle.copyWith(
+                    fontSize: 14,
+                    color: kGreyColor,
+                  ),
                 ),
               ],
             );
@@ -202,7 +201,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         style: greyTextStyle.copyWith(
                           fontSize: 45,
                           fontWeight: semibold,
-                          color: kPrimaryV2Color.withOpacity(.9),
+                          color: kPrimaryV2Color.withValues(alpha: .9),
                         ),
                       ),
                     ),
@@ -221,16 +220,9 @@ class _ProfilePageState extends State<ProfilePage> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: kWhiteColor,
-                          border: Border.all(
-                            width: .2,
-                            color: kGreyColor,
-                          ),
+                          border: Border.all(width: .2, color: kGreyColor),
                         ),
-                        child: Icon(
-                          Icons.edit,
-                          color: kBlackColor,
-                          size: 15,
-                        ),
+                        child: Icon(Icons.edit, color: kBlackColor, size: 15),
                       ),
                     ),
                   ],
@@ -248,10 +240,12 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               ),
               Text.rich(
-                const TextSpan(children: [
-                  TextSpan(text: "Joined "),
-                  TextSpan(text: "29 July 2025"),
-                ]),
+                const TextSpan(
+                  children: [
+                    TextSpan(text: "Joined "),
+                    TextSpan(text: "29 July 2025"),
+                  ],
+                ),
                 style: blackTextStyle.copyWith(fontSize: 14, color: kGreyColor),
               ),
             ],
@@ -269,24 +263,23 @@ class _ProfilePageState extends State<ProfilePage> {
     VoidCallback? onChange,
   }) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onChange,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: devide ? kGreyColor.withOpacity(.3) : Colors.transparent,
+              color: devide
+                  ? kGreyColor.withValues(alpha: .3)
+                  : Colors.transparent,
             ),
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.start, // rata kiri
           children: [
-            Icon(
-              icon,
-              size: 25,
-              color: kPrimaryV2Color,
-            ),
+            Icon(icon, size: 25, color: kPrimaryV2Color),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -298,9 +291,12 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               ),
             ),
-            const Icon(
-              Icons.chevron_right,
-              size: 30,
+            Icon(
+              // iOS memakai chevron tipis, Android chevron material.
+              Theme.of(context).platform == TargetPlatform.iOS
+                  ? Icons.arrow_forward_ios_rounded
+                  : Icons.chevron_right,
+              size: Theme.of(context).platform == TargetPlatform.iOS ? 18 : 30,
             ),
           ],
         ),
@@ -313,9 +309,7 @@ class _ProfilePageState extends State<ProfilePage> {
       margin: const EdgeInsets.only(bottom: 20),
       padding: const EdgeInsets.only(left: 18, right: 18, top: 15, bottom: 5),
       decoration: BoxDecoration(
-        border: Border.all(
-          color: kGreyColor.withOpacity(.3),
-        ),
+        border: Border.all(color: kGreyColor.withValues(alpha: .3)),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
@@ -323,10 +317,7 @@ class _ProfilePageState extends State<ProfilePage> {
         children: [
           Text(
             toTitleCase("Personal"),
-            style: blackTextStyle.copyWith(
-              fontSize: 18,
-              fontWeight: bold,
-            ),
+            style: blackTextStyle.copyWith(fontSize: 18, fontWeight: bold),
           ),
           const SizedBox(height: 5),
           Column(
@@ -341,7 +332,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 devide: false,
               ),
             ],
-          )
+          ),
         ],
       ),
     );
@@ -352,9 +343,7 @@ class _ProfilePageState extends State<ProfilePage> {
       margin: const EdgeInsets.only(bottom: 20),
       padding: const EdgeInsets.only(left: 18, right: 18, top: 15, bottom: 5),
       decoration: BoxDecoration(
-        border: Border.all(
-          color: kGreyColor.withOpacity(.3),
-        ),
+        border: Border.all(color: kGreyColor.withValues(alpha: .3)),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
@@ -362,10 +351,7 @@ class _ProfilePageState extends State<ProfilePage> {
         children: [
           Text(
             toTitleCase("secuity"),
-            style: blackTextStyle.copyWith(
-              fontSize: 18,
-              fontWeight: bold,
-            ),
+            style: blackTextStyle.copyWith(fontSize: 18, fontWeight: bold),
           ),
           const SizedBox(height: 5),
           Column(
@@ -394,7 +380,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 devide: false,
               ),
             ],
-          )
+          ),
         ],
       ),
     );
@@ -405,9 +391,7 @@ class _ProfilePageState extends State<ProfilePage> {
       margin: const EdgeInsets.only(bottom: 20),
       padding: const EdgeInsets.only(left: 18, right: 18, top: 15, bottom: 5),
       decoration: BoxDecoration(
-        border: Border.all(
-          color: kGreyColor.withOpacity(.3),
-        ),
+        border: Border.all(color: kGreyColor.withValues(alpha: .3)),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
@@ -415,10 +399,7 @@ class _ProfilePageState extends State<ProfilePage> {
         children: [
           Text(
             toTitleCase("help"),
-            style: blackTextStyle.copyWith(
-              fontSize: 18,
-              fontWeight: bold,
-            ),
+            style: blackTextStyle.copyWith(fontSize: 18, fontWeight: bold),
           ),
           const SizedBox(height: 5),
           Column(
@@ -433,7 +414,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 devide: false,
               ),
             ],
-          )
+          ),
         ],
       ),
     );
@@ -449,13 +430,13 @@ class _ProfilePageState extends State<ProfilePage> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(50),
-            color: kGreyColor.withOpacity(.2),
+            color: kGreyColor.withValues(alpha: .2),
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(50),
-            onTap: () {
-              context.read<AuthCubit>().signOut(context);
-            },
+            onTap: state is AuthLoading
+                ? null
+                : () => context.read<AuthCubit>().signOut(context),
             child: Center(
               child: Text(
                 "Log Out",

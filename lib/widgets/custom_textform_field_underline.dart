@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:tracking/theme.dart';
 
 class CustomTextformFieldUnderline extends StatefulWidget {
@@ -11,8 +12,9 @@ class CustomTextformFieldUnderline extends StatefulWidget {
   final bool secureType;
   final EdgeInsets padding;
   final double width;
-  final String? Function(String?)
-      validateFunc; // Ubah tipe menjadi fungsi yang menerima String? dan mengembalikan String?
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
+  final String? Function(String?) validateFunc;
 
   const CustomTextformFieldUnderline({
     super.key,
@@ -26,6 +28,8 @@ class CustomTextformFieldUnderline extends StatefulWidget {
     this.padding = EdgeInsets.zero,
     required this.hintText,
     this.width = double.infinity,
+    this.keyboardType,
+    this.inputFormatters,
   });
 
   @override
@@ -35,29 +39,28 @@ class CustomTextformFieldUnderline extends StatefulWidget {
 
 class _CustomTextformFieldUnderlineState
     extends State<CustomTextformFieldUnderline> {
-  late FocusNode _focusNode;
+  final FocusNode _focusNode = FocusNode();
   Color focusColor = kGreyColor;
 
   @override
   void initState() {
     super.initState();
-    _focusNode = FocusNode();
+    _focusNode.addListener(_onFocusChange);
+  }
 
-    // Add listener to focus node
-    _focusNode.addListener(() {
-      setState(() {
-        if (_focusNode.hasFocus) {
-          focusColor = kPrimaryV2Color; // Change title color to blue on focus
-        } else {
-          focusColor = kGreyColor; // Revert title color
-        }
-      });
+  void _onFocusChange() {
+    if (!mounted) return;
+    setState(() {
+      // Ubah warna judul menjadi biru saat fokus, kembali abu-abu saat tidak.
+      focusColor = _focusNode.hasFocus ? kPrimaryV2Color : kGreyColor;
     });
   }
 
   @override
   void dispose() {
-    _focusNode.dispose();
+    _focusNode
+      ..removeListener(_onFocusChange)
+      ..dispose();
     super.dispose();
   }
 
@@ -88,21 +91,26 @@ class _CustomTextformFieldUnderlineState
             controller: widget.controller,
             obscureText: widget.secureType,
             cursorColor: kBlackColor,
-            validator: widget.validateFunc, // Ubah ini
+            validator: widget.validateFunc,
             keyboardType:
-                widget.isNumberOnly ? TextInputType.number : TextInputType.text,
+                widget.keyboardType ??
+                (widget.isNumberOnly
+                    ? TextInputType.number
+                    : TextInputType.text),
+            inputFormatters: widget.inputFormatters,
+            autocorrect: !widget.secureType,
+            enableSuggestions: !widget.secureType,
+            onTapOutside: (_) => FocusScope.of(context).unfocus(),
             decoration: InputDecoration(
               hintText: widget.hintText,
               border: InputBorder.none,
               focusedBorder: UnderlineInputBorder(
                 borderSide: BorderSide(color: kPrimaryV2Color, width: 2),
               ),
-              errorStyle: redTextStyle.copyWith(
-                fontSize: 10,
-              ),
+              errorStyle: redTextStyle.copyWith(fontSize: 10),
               errorMaxLines: 1,
             ),
-          )
+          ),
         ],
       ),
     );

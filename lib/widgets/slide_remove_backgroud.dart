@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/theme.dart';
 
 class SlideRemoveBackgroud extends StatelessWidget {
@@ -16,17 +16,9 @@ class SlideRemoveBackgroud extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.delete,
-                color: Colors.white,
-              ),
+              const Icon(Icons.delete, color: Colors.white),
               const SizedBox(height: 3),
-              Text(
-                'Delete',
-                style: whiteTextStyle.copyWith(
-                  fontSize: 14,
-                ),
-              )
+              Text('Delete', style: whiteTextStyle.copyWith(fontSize: 14)),
             ],
           ),
         ),

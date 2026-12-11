@@ -1,19 +1,17 @@
-// ignore_for_file: no_leading_underscores_for_local_identifiers, unused_element, must_be_immutable, deprecated_member_use, non_const_call_to_literal_constructor
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';
 import 'package:tracking/theme.dart';
 import 'package:tracking/utils/others.dart';
 
 class DetailTransactionPage extends StatefulWidget {
-  String title = '';
-  String transactionId = '';
-  String type = '';
-  String date = '';
-  String currency = '';
-  String notes = '';
-  int totalAmount = 0;
-  DetailTransactionPage({
+  final String title;
+  final String transactionId;
+  final String type;
+  final String date;
+  final String currency;
+  final String notes;
+  final int totalAmount;
+  const DetailTransactionPage({
     super.key,
     this.title = '',
     this.transactionId = '',
@@ -41,9 +39,7 @@ class _DetailTransactionPageState extends State<DetailTransactionPage> {
       backgroundColor: kSecondBaseColor,
       body: ListView(
         padding: const EdgeInsets.only(bottom: 40),
-        children: [
-          _informationSection(),
-        ],
+        children: [_informationSection()],
       ),
     );
   }
@@ -57,13 +53,11 @@ class _DetailTransactionPageState extends State<DetailTransactionPage> {
       title: Row(
         children: [
           GestureDetector(
-            onTap: () => Navigator.pop(context),
+            onTap: () => Navigator.maybePop(context),
             child: Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.chevron_left, color: Colors.black),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+              child: Icon(Icons.adaptive.arrow_back, color: Colors.black),
             ),
           ),
           Expanded(
@@ -80,14 +74,14 @@ class _DetailTransactionPageState extends State<DetailTransactionPage> {
   }
 
   Widget _informationSection() {
-    Widget _detailItem(String title, dynamic subtitle) {
+    Widget detailItem(String title, String subtitle) {
       return Container(
         padding: const EdgeInsets.symmetric(vertical: 15),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
               width: 1,
-              color: kGreyColor.withOpacity(.3),
+              color: kGreyColor.withValues(alpha: .3),
             ),
           ),
         ),
@@ -96,10 +90,7 @@ class _DetailTransactionPageState extends State<DetailTransactionPage> {
           children: [
             Text(
               title,
-              style: blackTextStyle.copyWith(
-                fontSize: 14,
-                color: kGreyColor,
-              ),
+              style: blackTextStyle.copyWith(fontSize: 14, color: kGreyColor),
             ),
             Text(
               subtitle,
@@ -133,7 +124,8 @@ class _DetailTransactionPageState extends State<DetailTransactionPage> {
                   decoration: BoxDecoration(
                     image: DecorationImage(
                       image: AssetImage(
-                          'assets/${widget.title.replaceAll(" ", "").toLowerCase()}.png'),
+                        'assets/${widget.title.replaceAll(" ", "").toLowerCase()}.png',
+                      ),
                       colorFilter: ColorFilter.mode(
                         kPrimaryV2Color,
                         BlendMode.srcIn,
@@ -155,27 +147,24 @@ class _DetailTransactionPageState extends State<DetailTransactionPage> {
                 Text(
                   toTitleCase(widget.title),
                   style: greyTextStyle.copyWith(fontSize: 14),
-                )
+                ),
               ],
             ),
           ),
-          _detailItem(
+          detailItem(
             "Transaction ID",
             truncateWithEllipsis(text: widget.transactionId, cutoff: 17),
           ),
-          _detailItem("Type", toTitleCase(widget.type)),
-          _detailItem("Date", widget.date),
-          _detailItem("Currency", widget.currency.toUpperCase()),
-          _detailItem("Total", formatCurrency(widget.totalAmount)),
+          detailItem("Type", toTitleCase(widget.type)),
+          detailItem("Date", widget.date),
+          detailItem("Currency", widget.currency.toUpperCase()),
+          detailItem("Total", formatCurrency(widget.totalAmount)),
           Container(
             padding: const EdgeInsets.symmetric(vertical: 15),
             margin: const EdgeInsets.only(bottom: 10),
             decoration: const BoxDecoration(
               border: Border(
-                bottom: BorderSide(
-                  width: 1,
-                  color: Colors.transparent,
-                ),
+                bottom: BorderSide(width: 1, color: Colors.transparent),
               ),
             ),
             child: Column(
@@ -206,17 +195,26 @@ class _DetailTransactionPageState extends State<DetailTransactionPage> {
           ),
           Container(
             padding: const EdgeInsets.all(20),
-            child: PrettyQr(
-              data: widget.transactionId,
-              size: 150,
-              roundEdges: true,
-              elementColor: kPrimaryV2Color,
-              typeNumber: 6,
-              errorCorrectLevel: QrErrorCorrectLevel.M,
-              // Logo di tengah QR code
-              image: const AssetImage('assets/img_logo.png'),
+            // `PrettyQr` (deprecated) memakai typeNumber tetap sehingga
+            // crash (InputTooLongException) bila data terlalu panjang.
+            // `PrettyQrView.data` menentukan ukuran QR secara otomatis.
+            child: SizedBox.square(
+              dimension: 150,
+              child: PrettyQrView.data(
+                data: widget.transactionId.isEmpty ? '-' : widget.transactionId,
+                errorCorrectLevel: QrErrorCorrectLevel.M,
+                decoration: const PrettyQrDecoration(
+                  shape: PrettyQrSmoothSymbol(color: kPrimaryV2Color),
+                  // Logo di tengah QR code
+                  image: PrettyQrDecorationImage(
+                    image: AssetImage('assets/img_logo.png'),
+                  ),
+                ),
+                errorBuilder: (context, error, stackTrace) =>
+                    const SizedBox.shrink(),
+              ),
             ),
-          )
+          ),
         ],
       ),
     );

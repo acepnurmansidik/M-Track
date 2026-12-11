@@ -1,3 +1,5 @@
+import 'package:tracking/utils/http_helper.dart';
+
 class AuthModelDaum {
   final String sId;
   final String name;
@@ -13,10 +15,10 @@ class AuthModelDaum {
 
   factory AuthModelDaum.fromJson(Map<String, dynamic> json) {
     return AuthModelDaum(
-      sId: json['_id'],
-      name: json['name'],
-      pin: json['pin'],
-      token: json['token'],
+      sId: parseString(json['_id']),
+      name: parseString(json['name']),
+      pin: json['pin']?.toString(),
+      token: parseString(json['token']),
     );
   }
 }
@@ -34,9 +36,9 @@ class AuthModelProps {
 
   factory AuthModelProps.fromJson(Map<String, dynamic> json) {
     return AuthModelProps(
-      success: json["success"],
-      message: json["message"],
-      data: AuthModelDaum.fromJson(json["data"]),
+      success: parseBool(json["success"]),
+      message: parseString(json["message"]),
+      data: AuthModelDaum.fromJson(parseMap(json["data"])),
     );
   }
 }

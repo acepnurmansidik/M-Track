@@ -1,6 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/models/auth_model.dart';
 import 'package:tracking/services/auth_service.dart';
 
@@ -9,7 +9,7 @@ part 'auth_state.dart';
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit() : super(AuthInitial());
 
-  void signup(body) async {
+  Future<void> signup(Map<String, String> body) async {
     try {
       emit(AuthLoading());
       await AuthService().authRegister(body);
@@ -19,18 +19,17 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  void signIn(body) async {
+  Future<void> signIn(Map<String, String> body) async {
     try {
       emit(AuthLoading());
       final auth = await AuthService().authLogin(body);
-
       emit(AuthLoginSuccess(auth));
     } catch (e) {
       emit(AuthFailed(e.toString()));
     }
   }
 
-  void checkToken(BuildContext context) async {
+  Future<void> checkToken(BuildContext context) async {
     try {
       emit(AuthLoading());
       await AuthService().authLoginChecked(context);
@@ -40,7 +39,7 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  void signOut(BuildContext context) async {
+  Future<void> signOut(BuildContext context) async {
     try {
       emit(AuthLoading());
       await AuthService().authLogOut(context);

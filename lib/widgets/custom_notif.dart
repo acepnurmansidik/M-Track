@@ -1,16 +1,10 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/theme.dart';
 
 class CustomNotif extends StatelessWidget {
   final String errMsg;
   final bool isErr;
-  const CustomNotif({
-    super.key,
-    required this.errMsg,
-    this.isErr = false,
-  });
+  const CustomNotif({super.key, required this.errMsg, this.isErr = false});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +15,8 @@ class CustomNotif extends StatelessWidget {
         margin: EdgeInsets.only(
           left: defaultMargin,
           right: defaultMargin,
-          top: 50,
+          // Di bawah status bar / notch / Dynamic Island.
+          top: MediaQuery.paddingOf(context).top + 10,
         ),
         padding: EdgeInsets.only(
           left: defaultMargin,
@@ -33,15 +28,12 @@ class CustomNotif extends StatelessWidget {
           color: isErr ? kRedColor : kGreenColor,
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Flexible(
-          child: SizedBox(
-            width: 250,
-            child: Text(
-              errMsg,
-              style: whiteTextStyle.copyWith(fontSize: 14),
-              softWrap: true,
-            ),
-          ),
+        // `Flexible` sebelumnya dipakai di luar Row/Column sehingga
+        // memicu error "Incorrect use of ParentDataWidget".
+        child: Text(
+          errMsg,
+          style: whiteTextStyle.copyWith(fontSize: 14),
+          softWrap: true,
         ),
       ),
     );

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 
 class TransactionSquareLoading extends StatelessWidget {
@@ -43,8 +43,9 @@ class TransactionSquareLoading extends StatelessWidget {
                             width: 80,
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                                color: Colors.lightBlue[50],
-                                borderRadius: BorderRadius.circular(8)),
+                              color: Colors.lightBlue[50],
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                           ),
                         ),
                         Shimmer.fromColors(
@@ -55,8 +56,9 @@ class TransactionSquareLoading extends StatelessWidget {
                             width: 60,
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                                color: Colors.lightBlue[50],
-                                borderRadius: BorderRadius.circular(8)),
+                              color: Colors.lightBlue[50],
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                           ),
                         ),
                       ],
@@ -73,15 +75,16 @@ class TransactionSquareLoading extends StatelessWidget {
                             width: 120,
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                                color: Colors.lightBlue[50],
-                                borderRadius: BorderRadius.circular(8)),
+                              color: Colors.lightBlue[50],
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ],
                 ),
-              )
+              ),
             ],
           ),
         ],

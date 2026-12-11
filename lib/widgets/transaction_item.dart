@@ -1,6 +1,4 @@
-// ignore_for_file: body_might_complete_normally_nullable, avoid_print
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tracking/cubit/action_delete/action_delete_cubit.dart';
 import 'package:tracking/pages/detail_transaction_page.dart';
@@ -65,7 +63,9 @@ class TransactionItem extends StatelessWidget {
             // Dragged to the left
             // return cancelBtn(true, sId);
             context.read<ActionDeleteCubit>().activate('/transaction/$sId');
-            return;
+            // Item tidak langsung dihapus dari list; penghapusan dilakukan
+            // setelah countdown "Undo" di MainPage selesai.
+            return false;
           } else {
             // Dragged to the right
             // return Navigator.push(
@@ -79,6 +79,7 @@ class TransactionItem extends StatelessWidget {
             // );
             // return cancelBtn(false);
           }
+          return false;
         },
         child: Container(
           padding: EdgeInsets.symmetric(
@@ -100,14 +101,18 @@ class TransactionItem extends StatelessWidget {
                   width: 30,
                   decoration: BoxDecoration(
                     image: DecorationImage(
-                        image: AssetImage(
-                          'assets/${title.replaceAll(" ", "").toLowerCase()}.png',
-                        ),
-                        colorFilter: ColorFilter.mode(
-                          kPrimaryV2Color, // Warna biru yang diinginkan
-                          BlendMode
-                              .srcATop, // Mode blending yang tepat untuk tint
-                        )),
+                      image: AssetImage(
+                        'assets/${title.replaceAll(" ", "").toLowerCase()}.png',
+                      ),
+                      // Ikon kategori baru yang belum ada di assets
+                      // cukup tidak ditampilkan, bukan error.
+                      onError: (exception, stackTrace) {},
+                      colorFilter: ColorFilter.mode(
+                        kPrimaryV2Color, // Warna biru yang diinginkan
+                        BlendMode
+                            .srcATop, // Mode blending yang tepat untuk tint
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -123,10 +128,7 @@ class TransactionItem extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
-                      datetime,
-                      style: greyTextStyle.copyWith(fontSize: 12),
-                    ),
+                    Text(datetime, style: greyTextStyle.copyWith(fontSize: 12)),
                   ],
                 ),
               ),

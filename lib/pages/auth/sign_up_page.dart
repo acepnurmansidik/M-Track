@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/theme.dart';
 import 'package:tracking/widgets/custom_textform_field_border.dart';
 
@@ -10,23 +10,39 @@ class SignUpPage extends StatefulWidget {
 }
 
 class _SignUpPageState extends State<SignUpPage> {
-  TextEditingController nameController = TextEditingController(text: "");
-  TextEditingController emailController = TextEditingController(text: "");
-  TextEditingController passwordController = TextEditingController(text: "");
-  TextEditingController confirmPasswordController =
-      TextEditingController(text: "");
+  final TextEditingController walletCurrencyController =
+      TextEditingController();
+  final TextEditingController walletNameController = TextEditingController();
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController confirmPasswordController =
+      TextEditingController();
+
+  @override
+  void dispose() {
+    walletCurrencyController.dispose();
+    walletNameController.dispose();
+    nameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: kBaseColors,
       body: ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: EdgeInsets.symmetric(horizontal: defaultMargin),
         children: [
           _headerSection(),
           _formSection(),
           _termcondition(),
           _buttonSubmit(),
-          _tachButton()
+          _tachButton(),
         ],
       ),
     );
@@ -47,7 +63,7 @@ class _SignUpPageState extends State<SignUpPage> {
             'Create a commitment-free profile to explore financials products and rewards',
             style: greyTextStyle.copyWith(
               fontSize: 14,
-              color: kGreyColor.withOpacity(.9),
+              color: kGreyColor.withValues(alpha: .9),
             ),
           ),
         ],
@@ -72,23 +88,23 @@ class _SignUpPageState extends State<SignUpPage> {
             ),
           ),
           const SizedBox(width: 8),
-          Text.rich(
-            TextSpan(
-              text: 'By starting my application I agree to follow \n',
-              style: greyTextStyle.copyWith(fontSize: 14),
-              children: [
-                TextSpan(
-                  text: 'Terms of service',
-                  style: blackTextStyle.copyWith(fontWeight: bold),
-                ),
-                const TextSpan(
-                  text: ' and ',
-                ),
-                TextSpan(
-                  text: 'Privacy Police',
-                  style: blackTextStyle.copyWith(fontWeight: bold),
-                ),
-              ],
+          Flexible(
+            child: Text.rich(
+              TextSpan(
+                text: 'By starting my application I agree to follow \n',
+                style: greyTextStyle.copyWith(fontSize: 14),
+                children: [
+                  TextSpan(
+                    text: 'Terms of service',
+                    style: blackTextStyle.copyWith(fontWeight: bold),
+                  ),
+                  const TextSpan(text: ' and '),
+                  TextSpan(
+                    text: 'Privacy Police',
+                    style: blackTextStyle.copyWith(fontWeight: bold),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -103,16 +119,16 @@ class _SignUpPageState extends State<SignUpPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CustomTextformFieldBorder(
-            controller: confirmPasswordController,
-            title: 'wallet name',
+            controller: walletCurrencyController,
+            title: 'wallet currency',
             isNumberOnly: false,
-            hintText: 'Choose ypur wallet currency',
+            hintText: 'Choose your wallet currency',
             validateFunc: (value) {
               return null;
             },
           ),
           CustomTextformFieldBorder(
-            controller: confirmPasswordController,
+            controller: walletNameController,
             title: 'wallet name',
             isNumberOnly: false,
             hintText: 'Enter your wallet name',
@@ -134,6 +150,7 @@ class _SignUpPageState extends State<SignUpPage> {
             title: 'email',
             isNumberOnly: false,
             hintText: 'Ex: johndoe@gmail.com',
+            keyboardType: TextInputType.emailAddress,
             validateFunc: (value) {
               return null;
             },
@@ -143,6 +160,7 @@ class _SignUpPageState extends State<SignUpPage> {
             title: 'password',
             isNumberOnly: false,
             hintText: 'Enter your password',
+            secureType: true,
             validateFunc: (value) {
               return null;
             },
@@ -152,6 +170,7 @@ class _SignUpPageState extends State<SignUpPage> {
             title: 'confirm password',
             isNumberOnly: false,
             hintText: 'Enter your confirm password',
+            secureType: true,
             validateFunc: (value) {
               return null;
             },
@@ -165,10 +184,7 @@ class _SignUpPageState extends State<SignUpPage> {
     return Container(
       alignment: Alignment.center,
       margin: const EdgeInsets.only(bottom: 50),
-      padding: EdgeInsets.symmetric(
-        horizontal: defaultMargin,
-        vertical: 20,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: defaultMargin, vertical: 20),
       decoration: BoxDecoration(
         color: kPrimaryV2Color,
         borderRadius: BorderRadius.circular(18),
@@ -176,7 +192,10 @@ class _SignUpPageState extends State<SignUpPage> {
       child: Text(
         "Sign Up",
         style: whiteTextStyle.copyWith(
-            fontSize: 14, fontWeight: bold, letterSpacing: 1),
+          fontSize: 14,
+          fontWeight: bold,
+          letterSpacing: 1,
+        ),
       ),
     );
   }
@@ -194,16 +213,19 @@ class _SignUpPageState extends State<SignUpPage> {
         alignment: Alignment.center,
         margin: const EdgeInsets.only(bottom: 30),
         child: Text.rich(
-          TextSpan(text: "Already have an account?", children: [
-            TextSpan(
-              text: "Sign In",
-              style: blackTextStyle.copyWith(
-                fontSize: 14,
-                fontWeight: bold,
-                color: kPrimaryV2Color,
+          TextSpan(
+            text: "Already have an account? ",
+            children: [
+              TextSpan(
+                text: "Sign In",
+                style: blackTextStyle.copyWith(
+                  fontSize: 14,
+                  fontWeight: bold,
+                  color: kPrimaryV2Color,
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
           style: blackTextStyle.copyWith(fontSize: 14),
         ),
       ),

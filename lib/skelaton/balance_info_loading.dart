@@ -1,12 +1,10 @@
-// ignore_for_file: must_be_immutable
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:tracking/theme.dart';
 
 class BalanceInfoLoading extends StatelessWidget {
-  bool isCollapse;
-  BalanceInfoLoading({super.key, required this.isCollapse});
+  final bool isCollapse;
+  const BalanceInfoLoading({super.key, required this.isCollapse});
 
   @override
   Widget build(BuildContext context) {
@@ -19,10 +17,7 @@ class BalanceInfoLoading extends StatelessWidget {
           width: 110,
           margin: const EdgeInsets.only(right: 8),
           alignment: Alignment.center,
-          padding: EdgeInsets.symmetric(
-            horizontal: defaultMargin,
-            vertical: 2,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: defaultMargin, vertical: 2),
           decoration: BoxDecoration(
             color: kPrimaryV2Color,
             borderRadius: BorderRadius.circular(100),
@@ -36,10 +31,7 @@ class BalanceInfoLoading extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(
-              'Your balance',
-              style: greyTextStyle.copyWith(fontSize: 14),
-            )
+            Text('Your balance', style: greyTextStyle.copyWith(fontSize: 14)),
           ],
         ),
         const SizedBox(height: 5),
@@ -64,7 +56,7 @@ class BalanceInfoLoading extends StatelessWidget {
               headerItem('Transfer', Icons.send),
             ],
           ),
-        )
+        ),
       ],
     );
   }

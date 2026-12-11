@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/theme.dart';
 
 class SlideEditBackgroud extends StatelessWidget {
@@ -16,17 +16,9 @@ class SlideEditBackgroud extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.edit,
-                color: Colors.white,
-              ),
+              const Icon(Icons.edit, color: Colors.white),
               const SizedBox(height: 3),
-              Text(
-                'Edit',
-                style: whiteTextStyle.copyWith(
-                  fontSize: 14,
-                ),
-              )
+              Text('Edit', style: whiteTextStyle.copyWith(fontSize: 14)),
             ],
           ),
         ),

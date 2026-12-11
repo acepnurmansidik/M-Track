@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/theme.dart';
 import 'package:tracking/utils/others.dart';
 
@@ -6,11 +6,7 @@ class CategoryItem extends StatefulWidget {
   final String title;
   final int nominal;
 
-  const CategoryItem({
-    super.key,
-    required this.nominal,
-    required this.title,
-  });
+  const CategoryItem({super.key, required this.nominal, required this.title});
 
   @override
   State<CategoryItem> createState() => _CategoryItemState();
@@ -44,6 +40,9 @@ class _CategoryItemState extends State<CategoryItem> {
                   image: AssetImage(
                     'assets/${widget.title.replaceAll(" ", "").toLowerCase()}_pulsar.png',
                   ),
+                  // Ikon kategori baru yang belum ada di assets
+                  // cukup tidak ditampilkan, bukan error.
+                  onError: (exception, stackTrace) {},
                 ),
               ),
             ),

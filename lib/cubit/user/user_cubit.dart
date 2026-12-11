@@ -8,12 +8,14 @@ part 'user_state.dart';
 class UserCubit extends Cubit<UserState> {
   UserCubit() : super(UserInitial());
 
-  void fetchInitiate() async {
+  Future<void> fetchInitiate() async {
     try {
       emit(UserLoading());
       final userProfile = await UserService().getUserProfile();
+      if (isClosed) return;
       emit(UserSuccess(userProfile: userProfile));
     } catch (e) {
+      if (isClosed) return;
       emit(UserFailed(e.toString()));
     }
   }

@@ -1,7 +1,4 @@
-// ignore_for_file: unnecessary_null_comparison
-
-import 'package:currency_textfield/currency_textfield.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tracking/cubit/reffparam/reffparam_cubit.dart';
 import 'package:tracking/models/transaction_model.dart';
@@ -26,42 +23,59 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
   String? selectedValue; // Variabel untuk menyimpan nilai yang dipilih
   bool showNotes = false; // Variabel untuk menyimpan nilai yang dipilih
   int selectedCategoryIndex = 0; // Variabel untuk menyimpan nilai yang dipilih
-  List<DropdownMenuItem>? categoryChildrens;
 
   final GlobalKey<FormState> _formKey = GlobalKey();
 
-  final TextEditingController notesIdController =
-      TextEditingController(text: "");
-  final TextEditingController typeIdController =
-      TextEditingController(text: "");
-  final TextEditingController categoryIdController =
-      TextEditingController(text: "");
-  final TextEditingController walletIdController =
-      TextEditingController(text: "");
-  final CurrencyTextFieldController amountController =
-      CurrencyTextFieldController(
-    showZeroValue: true,
-    currencySymbol: "Rp",
-    currencySeparator: ". ",
-    numberOfDecimals: 0,
-    initDoubleValue: 0.0,
+  final TextEditingController notesIdController = TextEditingController(
+    text: "",
   );
+  final TextEditingController typeIdController = TextEditingController(
+    text: "",
+  );
+  final TextEditingController categoryIdController = TextEditingController(
+    text: "",
+  );
+  final TextEditingController walletIdController = TextEditingController(
+    text: "",
+  );
+  final TextEditingController amountController = TextEditingController(
+    text: RupiahInputFormatter.format(0),
+  );
+
+  int get _amountValue => RupiahInputFormatter.parse(amountController.text);
 
   @override
   void initState() {
+    super.initState();
     context.read<ReffparamCubit>().fetchReffParam();
 
-    setState(() {
-      walletIdController.text =
-          context.read<WalletCubit>().state.props[2].toString();
-    });
-    super.initState();
+    // Sebelumnya memakai `state.props[2]` yang crash (RangeError) jika
+    // wallet belum berhasil dimuat.
+    final walletState = context.read<WalletCubit>().state;
+    if (walletState is WalletSuccess) {
+      walletIdController.text = walletState.walleIdSelected;
+    }
+  }
+
+  @override
+  void dispose() {
+    notesIdController.dispose();
+    typeIdController.dispose();
+    categoryIdController.dispose();
+    walletIdController.dispose();
+    amountController.dispose();
+    super.dispose();
   }
 
   void _changeTypeCategory(int index, String sId) {
+    if (selectedCategoryIndex == index) return;
     setState(() {
       selectedCategoryIndex = index;
       typeIdController.text = sId;
+      // Kategori milik tipe sebelumnya tidak ada di daftar tipe baru.
+      // Reset agar DropdownButtonFormField tidak assertion error (crash).
+      selectedValue = null;
+      categoryIdController.clear();
     });
   }
 
@@ -72,17 +86,23 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
       appBar: _buildAppBar("cashflow"),
       body: Form(
         key: _formKey,
-        child: Stack(children: [
-          ListView(
-            children: [
-              _nominalSection(),
-              _cardSection(),
-              _submitSection(),
-              _authSection(),
-            ],
-          ),
-          if (showNotes) _modalAddNote()
-        ]),
+        child: Stack(
+          children: [
+            ListView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.paddingOf(context).bottom,
+              ),
+              children: [
+                _nominalSection(),
+                _cardSection(),
+                _submitSection(),
+                _authSection(),
+              ],
+            ),
+            if (showNotes) _modalAddNote(),
+          ],
+        ),
       ),
     );
   }
@@ -96,10 +116,10 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
       title: Row(
         children: [
           GestureDetector(
-            onTap: () => Navigator.pop(context),
+            onTap: () => Navigator.maybePop(context),
             child: Container(
               padding: const EdgeInsets.all(8),
-              child: const Icon(Icons.chevron_left, color: Colors.black),
+              child: Icon(Icons.adaptive.arrow_back, color: Colors.black),
             ),
           ),
           Expanded(
@@ -120,9 +140,7 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
       width: double.infinity,
       height: 144,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      decoration: BoxDecoration(
-        color: kWhiteColor,
-      ),
+      decoration: BoxDecoration(color: kWhiteColor),
       child: Column(
         children: [
           CustomTextformFieldUnderline(
@@ -132,11 +150,9 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
             title: "Nominal",
             isNumberOnly: true,
             hintText: "0",
+            inputFormatters: [RupiahInputFormatter()],
             validateFunc: (value) {
-              final result = value!.split("Rp. ").length == 2
-                  ? value.split("Rp. ")[1]
-                  : value;
-              if (value == null || value.isEmpty || result == "0") {
+              if (value == null || value.isEmpty || _amountValue <= 0) {
                 return 'Field nominal cannot be empty';
               }
               return null; // Return null if valid
@@ -160,17 +176,20 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
           BlocBuilder<WalletCubit, WalletState>(
             builder: (context, state) {
               if (state is WalletLoading) {
-                return const Text('Wallet Loading');
+                return const Center(
+                  child: CircularProgressIndicator.adaptive(),
+                );
               } else if (state is WalletSuccess) {
                 return WalletItem(
                   nominal: state.walletSelected.amount,
                   vaNumber: state.walletSelected.vaNumber,
                   number: state.walletSelected.number,
                   exp: state.walletSelected.exp,
-                  styleCard: WalletThemeType.values
-                      .byName(state.walletSelected.styleCard),
-                  currency:
-                      state.walletSelected.currencyId.value!.toUpperCase(),
+                  styleCard: WalletThemeData.typeFromName(
+                    state.walletSelected.styleCard,
+                  ),
+                  currency: (state.walletSelected.currencyId.value ?? '-')
+                      .toUpperCase(),
                 );
               }
               return const WalletItem();
@@ -221,11 +240,7 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.create,
-                    color: kGreyColor,
-                    size: 22,
-                  ),
+                  Icon(Icons.create, color: kGreyColor, size: 22),
                   const SizedBox(width: 5),
                   Text(
                     "Tambah Keterangan",
@@ -246,25 +261,31 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
           ),
           BlocBuilder<ReffparamCubit, ReffparamState>(
             builder: (context, state) {
-              if (state is ReffparamLoading) {
-              } else if (state is ReffparamSuccess) {
+              if (state is ReffparamSuccess && state.data.data.isNotEmpty) {
                 // Jika typeIdController.text kosong, set ke nilai pertama
                 if (typeIdController.text.isEmpty) {
                   typeIdController.text = state.data.data.first.sId;
                 }
 
-                var childrens = state.data.data[selectedCategoryIndex].children;
+                final typeIndex = selectedCategoryIndex.clamp(
+                  0,
+                  state.data.data.length - 1,
+                );
+                final childrens = state.data.data[typeIndex].children;
                 return SizedBox(
                   child: Column(
                     children: [
                       // NOTES: LOOPING CATEGORY
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children:
-                            state.data.data.asMap().entries.map((everyItem) {
+                        children: state.data.data.asMap().entries.map((
+                          everyItem,
+                        ) {
                           return GestureDetector(
                             onTap: () => _changeTypeCategory(
-                                everyItem.key, everyItem.value.sId),
+                              everyItem.key,
+                              everyItem.value.sId,
+                            ),
                             child: Container(
                               height: 70,
                               width: MediaQuery.of(context).size.width / 2.5,
@@ -286,12 +307,12 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
                                     fontSize: 16,
                                     fontWeight:
                                         selectedCategoryIndex == everyItem.key
-                                            ? semibold
-                                            : medium,
+                                        ? semibold
+                                        : medium,
                                     color:
                                         selectedCategoryIndex == everyItem.key
-                                            ? kPrimaryV2Color
-                                            : kBlackColor,
+                                        ? kPrimaryV2Color
+                                        : kBlackColor,
                                   ),
                                 ),
                               ),
@@ -305,7 +326,9 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
                         width: double.infinity,
                         margin: const EdgeInsets.only(top: 15),
                         padding: const EdgeInsets.symmetric(
-                            vertical: 7, horizontal: 10),
+                          vertical: 7,
+                          horizontal: 10,
+                        ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -321,9 +344,12 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
                                 fontWeight: medium,
                               ),
                             ),
-                            DropdownButtonFormField(
+                            DropdownButtonFormField<String>(
+                              // Key berganti tiap tipe dipilih agar state
+                              // internal dropdown ikut ter-reset.
+                              key: ValueKey('category-$typeIndex'),
                               dropdownColor: kWhiteColor,
-                              value: selectedValue,
+                              initialValue: selectedValue,
                               validator: (value) {
                                 if (value == null) {
                                   return 'Please select a category';
@@ -343,15 +369,15 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
                               icon: const Icon(Icons.keyboard_arrow_down),
                               hint: const Text("--Choose category--"),
                               items: childrens.map((categoryItem) {
-                                return DropdownMenuItem(
-                                  value: categoryItem.sId.toString(),
+                                return DropdownMenuItem<String>(
+                                  value: categoryItem.sId,
                                   child: Text(categoryItem.value),
                                 );
                               }).toList(),
                               onChanged: (value) {
                                 setState(() {
-                                  selectedValue = value.toString();
-                                  categoryIdController.text = value.toString();
+                                  selectedValue = value;
+                                  categoryIdController.text = value ?? '';
                                 });
                               },
                             ),
@@ -363,8 +389,8 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
                 );
               }
               return SizedBox(
-                width: MediaQuery.of(context).size.width,
-                height: MediaQuery.of(context).size.height / 1.93 - 111,
+                width: MediaQuery.sizeOf(context).width,
+                height: 70,
                 child: Column(
                   children: [
                     Container(
@@ -372,24 +398,23 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
                       width: MediaQuery.of(context).size.width / 2.5,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(15),
-                        border: Border.all(
-                          width: 2,
-                          color: kPrimaryV2Color,
-                        ),
+                        border: Border.all(width: 2, color: kPrimaryV2Color),
                       ),
                       child: Center(
                         child: Text(
                           "Income",
                           style: blackTextStyle.copyWith(
-                              fontSize: 16, fontWeight: medium),
+                            fontSize: 16,
+                            fontWeight: medium,
+                          ),
                         ),
                       ),
-                    )
+                    ),
                   ],
                 ),
               );
             },
-          )
+          ),
         ],
       ),
     );
@@ -400,12 +425,15 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
       listener: (context, state) {
         if (state is TransactionActionSuccess) {
           Navigator.pushNamedAndRemoveUntil(
-              context, '/success-page', (route) => false);
+            context,
+            '/success-page',
+            (route) => false,
+          );
         } else if (state is TransactionFailed) {
           // Tampilkan error jika perlu
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.error)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.error)));
         }
       },
       builder: (context, state) {
@@ -413,10 +441,11 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
         return GestureDetector(
           onTap: isLoading
               ? null
-              : () async {
-                  if (_formKey.currentState!.validate()) {
+              : () {
+                  FocusScope.of(context).unfocus();
+                  if (_formKey.currentState?.validate() ?? false) {
                     final body = {
-                      "total_amount": amountController.intValue.toString(),
+                      "total_amount": _amountValue.toString(),
                       "type_id": typeIdController.text,
                       "wallet_id": walletIdController.text,
                       "category_id": categoryIdController.text,
@@ -426,10 +455,12 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
                     if (typeIdController.text.isNotEmpty && !widget.isEdit) {
                       context.read<TransactionCubit>().createTransaction(body);
                     } else if (typeIdController.text.isNotEmpty &&
-                        widget.isEdit) {
-                      context
-                          .read<TransactionCubit>()
-                          .updateTransaction(widget.transaction!.sId, body);
+                        widget.isEdit &&
+                        widget.transaction != null) {
+                      context.read<TransactionCubit>().updateTransaction(
+                        widget.transaction!.sId,
+                        body,
+                      );
                     }
                   }
                 },
@@ -444,11 +475,13 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(50),
               color: isLoading
-                  ? kPrimaryV2Color.withOpacity(0.5)
+                  ? kPrimaryV2Color.withValues(alpha: 0.5)
                   : kPrimaryV2Color,
             ),
             child: isLoading
-                ? const CircularProgressIndicator(color: Colors.white)
+                ? const CircularProgressIndicator.adaptive(
+                    valueColor: AlwaysStoppedAnimation(Colors.white),
+                  )
                 : Text(
                     "Submit",
                     style: blackTextStyle.copyWith(
@@ -483,13 +516,8 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
           builder: (context, scrollController) {
             return Container(
               width: MediaQuery.of(context).size.width,
-              padding: const EdgeInsets.symmetric(
-                vertical: 20,
-                horizontal: 20,
-              ),
-              decoration: BoxDecoration(
-                color: kWhiteColor,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+              decoration: BoxDecoration(color: kWhiteColor),
               child: SingleChildScrollView(
                 controller: scrollController,
                 child: Column(
@@ -511,12 +539,8 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
                               showNotes = false;
                             });
                           },
-                          child: Icon(
-                            Icons.close,
-                            size: 27,
-                            color: kGreyColor,
-                          ),
-                        )
+                          child: Icon(Icons.close, size: 27, color: kGreyColor),
+                        ),
                       ],
                     ),
                     Container(
@@ -565,7 +589,7 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
                           ),
                         ),
                       ),
-                    )
+                    ),
                   ],
                 ),
               ),

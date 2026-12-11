@@ -8,19 +8,25 @@ class ActionDeleteCubit extends Cubit<ActionDeleteState> {
   ActionDeleteCubit() : super(const ActionDeleteInitial());
 
   void activate(String newPath) {
-    emit(state.copyWith(isActive: true, path: newPath));
+    emit(ActionDeleteInitial(isActive: true, path: newPath));
   }
 
   void deactivate() {
-    emit(state.copyWith(isActive: false, path: ''));
+    emit(const ActionDeleteInitial());
   }
 
   Future<void> deleteData() async {
+    final path = state.path;
+    if (path.isEmpty) return;
+
     try {
-      emit(ActionDeleteLoading(isActive: true, path: state.path));
-      await ActionService().delete(state.path);
+      // isActive false agar listener tidak memulai ulang timer undo.
+      emit(ActionDeleteLoading(isActive: false, path: path));
+      await ActionService().delete(path);
+      if (isClosed) return;
       emit(const ActionDeleteSuccess(isActive: false, path: ''));
     } catch (e) {
+      if (isClosed) return;
       emit(ActionDeleteFailed(e.toString(), isActive: false, path: ''));
     }
   }

@@ -1,11 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/theme.dart';
 import 'package:tracking/utils/others.dart';
 
 class CategoryErrorItem extends StatefulWidget {
-  const CategoryErrorItem({
-    super.key,
-  });
+  const CategoryErrorItem({super.key});
 
   @override
   State<CategoryErrorItem> createState() => _CategoryErrorItemState();
@@ -35,11 +33,7 @@ class _CategoryErrorItemState extends State<CategoryErrorItem> {
               height: 30,
               width: 30,
               decoration: const BoxDecoration(
-                image: DecorationImage(
-                  image: AssetImage(
-                    'assets/reload.png',
-                  ),
-                ),
+                image: DecorationImage(image: AssetImage('assets/reload.png')),
               ),
             ),
           ),

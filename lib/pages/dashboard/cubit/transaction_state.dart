@@ -26,10 +26,10 @@ final class TransactionSuccess extends TransactionState {
 
   @override
   List<Object> get props => [
-        categoryTransaction,
-        listItemTransaction,
-        transactionPeriode,
-      ];
+    categoryTransaction,
+    listItemTransaction,
+    transactionPeriode,
+  ];
 }
 
 final class TransactionFailed extends TransactionState {

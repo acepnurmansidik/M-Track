@@ -1,95 +1,52 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:tracking/models/categories_model.dart';
 import 'package:tracking/models/transaction_model.dart';
 import 'package:tracking/services/auth_service.dart';
+import 'package:tracking/utils/http_helper.dart';
 
 class TransactionService {
   Future<CategoriesModelProps> getCategories() async {
-    try {
-      final headers = await AuthService().authTokenHeaders('json');
-      final response = await http.get(
-        Uri.parse('${dotenv.env["PUBLIC_API_BASE_V1"]}/transaction/category'),
-        headers: headers,
-      );
+    final headers = await AuthService().authTokenHeaders('json');
+    final response = await http
+        .get(apiUri('/transaction/category'), headers: headers)
+        .timeout(kRequestTimeout);
 
-      final result = CategoriesModelProps.fromJson(json.decode(response.body));
-
-      return result;
-    } catch (e) {
-      rethrow;
-    }
+    return CategoriesModelProps.fromJson(decodeResponse(response));
   }
 
   Future<TransactionModelProps> getTransactionList() async {
-    try {
-      final headers = await AuthService().authTokenHeaders('json');
-      final response = await http.get(
-        Uri.parse('${dotenv.env["PUBLIC_API_BASE_V1"]}/transaction/list'),
-        headers: headers,
-      );
-      final result = TransactionModelProps.fromJson(json.decode(response.body));
+    final headers = await AuthService().authTokenHeaders('json');
+    final response = await http
+        .get(apiUri('/transaction/list'), headers: headers)
+        .timeout(kRequestTimeout);
 
-      return result;
-    } catch (e) {
-      rethrow;
-    }
+    return TransactionModelProps.fromJson(decodeResponse(response));
   }
 
   Future<TransactionPeriodeModelProps> getPeriodeTransaction() async {
-    try {
-      final headers = await AuthService().authTokenHeaders('json');
-      final response = await http.get(
-        Uri.parse(
-            '${dotenv.env["PUBLIC_API_BASE_V1"]}/transaction/chart-category'),
-        headers: headers,
-      );
-      final result =
-          TransactionPeriodeModelProps.fromJson(json.decode(response.body));
+    final headers = await AuthService().authTokenHeaders('json');
+    final response = await http
+        .get(apiUri('/transaction/chart-category'), headers: headers)
+        .timeout(kRequestTimeout);
 
-      return result;
-    } catch (e) {
-      rethrow;
-    }
+    return TransactionPeriodeModelProps.fromJson(decodeResponse(response));
   }
 
-  Future<void> postTransaction(body) async {
-    try {
-      final headers = await AuthService().authTokenHeaders('json');
-      final response = await http.post(
-        Uri.parse('${dotenv.env["PUBLIC_API_BASE_V1"]}/transaction'),
-        headers: headers,
-        body: body,
-      );
+  Future<void> postTransaction(Map<String, String> body) async {
+    final headers = await AuthService().authTokenHeaders('json');
+    final response = await http
+        .post(apiUri('/transaction'), headers: headers, body: body)
+        .timeout(kRequestTimeout);
 
-      final data = json.decode(response.body);
-
-      if (!data["success"]) {
-        throw HttpException(data["message"]);
-      }
-    } catch (e) {
-      rethrow;
-    }
+    decodeResponse(response);
   }
 
-  Future<void> putTransaction(id, body) async {
-    try {
-      final headers = await AuthService().authTokenHeaders('json');
-      final response = await http.put(
-        Uri.parse('${dotenv.env["PUBLIC_API_BASE_V1"]}/transaction/$id'),
-        body: body,
-        headers: headers,
-      );
-      final data = json.decode(response.body);
+  Future<void> putTransaction(String id, Map<String, String> body) async {
+    final headers = await AuthService().authTokenHeaders('json');
+    final response = await http
+        .put(apiUri('/transaction/$id'), headers: headers, body: body)
+        .timeout(kRequestTimeout);
 
-      if (!data["success"]) {
-        throw HttpException(data["message"]);
-      }
-    } catch (e) {
-      rethrow;
-    }
+    decodeResponse(response);
   }
 }

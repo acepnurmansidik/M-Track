@@ -1,9 +1,7 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tracking/services/auth_service.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -13,25 +11,38 @@ class SplashPage extends StatefulWidget {
 }
 
 class _SplashPageState extends State<SplashPage> {
+  Timer? _timer;
+
   @override
   void initState() {
-    Timer(const Duration(seconds: 3), () async {
-      // Create storage
-      AndroidOptions getAndroidOptions() => const AndroidOptions(
-            encryptedSharedPreferences: true,
-          );
-      final storage = FlutterSecureStorage(aOptions: getAndroidOptions());
-      String? tokeAvailable = await storage.read(key: 'token');
-      if (tokeAvailable == null) {
-        Navigator.pushNamedAndRemoveUntil(
-            context, '/sign-in', (route) => false);
-      } else {
-        Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
-        // context.read<PageCubit>().setPage(0);
-      }
-    });
-
     super.initState();
+    _timer = Timer(const Duration(seconds: 3), _redirect);
+  }
+
+  Future<void> _redirect() async {
+    String? token;
+    try {
+      token = await AuthService.storage.read(key: AuthService.tokenKey);
+    } catch (_) {
+      // Data keystore/keychain korup (mis. setelah restore backup),
+      // anggap belum login daripada aplikasi tertahan di splash.
+      token = null;
+    }
+
+    if (!mounted) return;
+
+    final hasToken = token != null && token.isNotEmpty;
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      hasToken ? '/main' : '/sign-in',
+      (route) => false,
+    );
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -42,7 +53,8 @@ class _SplashPageState extends State<SplashPage> {
           width: 150,
           height: 150,
           decoration: const BoxDecoration(
-              image: DecorationImage(image: AssetImage("assets/img_logo.png"))),
+            image: DecorationImage(image: AssetImage("assets/img_logo.png")),
+          ),
         ),
       ),
     );

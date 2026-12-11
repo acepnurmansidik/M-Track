@@ -1,11 +1,9 @@
-// ignore_for_file: must_be_immutable
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/theme.dart';
 
 class BalanceInfoFailed extends StatelessWidget {
-  bool isCollapse;
-  BalanceInfoFailed({super.key, required this.isCollapse});
+  final bool isCollapse;
+  const BalanceInfoFailed({super.key, required this.isCollapse});
 
   @override
   Widget build(BuildContext context) {
@@ -14,10 +12,7 @@ class BalanceInfoFailed extends StatelessWidget {
         height: 35,
         margin: const EdgeInsets.only(right: 8),
         alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(
-          horizontal: 17,
-          vertical: 2,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 2),
         decoration: BoxDecoration(
           color: kPrimaryV2Color,
           borderRadius: BorderRadius.circular(100),
@@ -25,14 +20,8 @@ class BalanceInfoFailed extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              size: 20,
-              color: kBaseColors,
-            ),
-            const SizedBox(
-              width: 5,
-            ),
+            Icon(icon, size: 20, color: kBaseColors),
+            const SizedBox(width: 5),
             Text(
               title,
               style: TextStyle(
@@ -51,10 +40,7 @@ class BalanceInfoFailed extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(
-              'Your balance',
-              style: greyTextStyle.copyWith(fontSize: 14),
-            )
+            Text('Your balance', style: greyTextStyle.copyWith(fontSize: 14)),
           ],
         ),
         const SizedBox(height: 2),
@@ -73,7 +59,7 @@ class BalanceInfoFailed extends StatelessWidget {
               headerItem('Transfer', Icons.send),
             ],
           ),
-        )
+        ),
       ],
     );
   }

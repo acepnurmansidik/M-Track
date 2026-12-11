@@ -1,3 +1,5 @@
+import 'package:tracking/utils/http_helper.dart';
+
 class CategoriesModelProps {
   bool success;
   String message;
@@ -11,11 +13,11 @@ class CategoriesModelProps {
 
   factory CategoriesModelProps.fromJson(Map<String, dynamic> json) {
     return CategoriesModelProps(
-      success: json["success"],
-      message: json["message"],
-      data: (json["data"] as List<dynamic>)
-          .map((item) => CategoryDaum.fromJson(item))
-          .toList(),
+      success: parseBool(json["success"]),
+      message: parseString(json["message"]),
+      data: parseList(
+        json["data"],
+      ).map((item) => CategoryDaum.fromJson(parseMap(item))).toList(),
     );
   }
 }
@@ -33,9 +35,9 @@ class CategoryDaum {
 
   factory CategoryDaum.fromJson(Map<String, dynamic> json) {
     return CategoryDaum(
-      totalAmount: json["total_amount"],
-      category: json["category"],
-      typeName: json["type_name"],
+      totalAmount: parseInt(json["total_amount"]),
+      category: parseString(json["category"]),
+      typeName: parseString(json["type_name"]),
     );
   }
 }

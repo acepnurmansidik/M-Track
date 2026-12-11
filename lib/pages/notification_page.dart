@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/theme.dart';
 import 'package:tracking/widgets/notification_item.dart';
 
@@ -40,13 +40,13 @@ class _NotificationPageState extends State<NotificationPage> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               GestureDetector(
-                onTap: () => Navigator.pop(context),
+                onTap: () => Navigator.maybePop(context),
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Icon(Icons.arrow_back, color: kBlackColor),
+                  child: Icon(Icons.adaptive.arrow_back, color: kBlackColor),
                 ),
               ),
               Text(
@@ -55,8 +55,10 @@ class _NotificationPageState extends State<NotificationPage> {
               ),
               Container(
                 margin: const EdgeInsets.only(left: 5),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 3,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.red[500],
                   borderRadius: BorderRadius.circular(100),
@@ -64,11 +66,13 @@ class _NotificationPageState extends State<NotificationPage> {
                 child: Text(
                   "100",
                   style: whiteTextStyle.copyWith(
-                      fontSize: 12, fontWeight: semibold),
+                    fontSize: 12,
+                    fontWeight: semibold,
+                  ),
                 ),
-              )
+              ),
             ],
-          )
+          ),
         ],
       ),
     );

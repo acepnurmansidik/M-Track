@@ -1,99 +1,75 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tracking/cubit/page_cubit.dart';
 import 'package:tracking/theme.dart';
 import 'package:tracking/utils/others.dart';
 
-class CustomButtomNavbar extends StatefulWidget {
+class CustomButtomNavbar extends StatelessWidget {
   const CustomButtomNavbar({super.key});
 
-  @override
-  State<CustomButtomNavbar> createState() => _CustomButtomNavbarState();
-}
+  static const double _height = 65;
 
-class _CustomButtomNavbarState extends State<CustomButtomNavbar> {
   @override
   Widget build(BuildContext context) {
-    Widget menuItems({iconName, onPressed, index}) {
-      return Align(
-        alignment: Alignment.bottomCenter,
-        child: GestureDetector(
-          onTap: () {
-            context.read<PageCubit>().setPage(index);
-          },
-          child: Container(
-            height: 65,
-            width: MediaQuery.of(context).size.width / 5,
-            color: kWhiteColor,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  height: 26,
-                  width: 26,
-                  decoration: BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage('assets/$iconName.png'),
-                      colorFilter: context.watch<PageCubit>().state == index
-                          ? ColorFilter.mode(
-                              kPrimaryV2Color,
-                              BlendMode.srcIn,
-                            )
-                          : ColorFilter.mode(
-                              kGreyColor,
-                              BlendMode.srcIn,
-                            ),
-                    ),
+    final currentPage = context.watch<PageCubit>().state;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    // Ruang untuk home indicator iPhone / gesture bar Android (edge-to-edge).
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+
+    Widget menuItems({required String iconName, required int index}) {
+      final isSelected = currentPage == index;
+      final color = isSelected ? kPrimaryV2Color : kGreyColor;
+
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => context.read<PageCubit>().setPage(index),
+        child: SizedBox(
+          height: _height,
+          width: screenWidth / 5,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                height: 26,
+                width: 26,
+                decoration: BoxDecoration(
+                  image: DecorationImage(
+                    image: AssetImage('assets/$iconName.png'),
+                    colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  toTitleCase(iconName),
-                  style: blackTextStyle.copyWith(
-                    fontSize: 13,
-                    color: context.watch<PageCubit>().state == index
-                        ? kPrimaryV2Color
-                        : kGreyColor,
-                  ),
-                )
-                // AnimatedContainer(
-                //   duration: const Duration(milliseconds: 300),
-                //   height: 3,
-                //   width: context.watch<PageCubit>().state == index ? 20 : 0,
-                //   decoration: BoxDecoration(
-                //     borderRadius:
-                //         const BorderRadius.vertical(top: Radius.circular(18)),
-                //     color: kPrimaryV2Color,
-                //   ),
-                // )
-              ],
-            ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                toTitleCase(iconName),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: blackTextStyle.copyWith(fontSize: 13, color: color),
+              ),
+            ],
           ),
         ),
       );
     }
 
     return Container(
-      width: MediaQuery.of(context).size.width,
-      height: 65,
+      width: screenWidth,
+      height: _height + bottomInset,
+      padding: EdgeInsets.only(bottom: bottomInset),
       decoration: BoxDecoration(
         color: kWhiteColor,
         border: Border(
-          top: BorderSide(width: 1, color: kGreyColor.withOpacity(.25)),
+          top: BorderSide(width: 1, color: kGreyColor.withValues(alpha: .25)),
         ),
       ),
-      child: Stack(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              menuItems(iconName: 'home', index: 0),
-              menuItems(iconName: 'wallet', index: 1),
-              menuItems(iconName: 'activity', index: 2),
-              menuItems(iconName: 'profile', index: 3),
-            ],
-          ),
+          menuItems(iconName: 'home', index: 0),
+          menuItems(iconName: 'wallet', index: 1),
+          menuItems(iconName: 'activity', index: 2),
+          menuItems(iconName: 'profile', index: 3),
         ],
       ),
     );

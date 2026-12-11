@@ -1,6 +1,6 @@
-// ignore_for_file: unused_local_variable
+import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:tracking/cubit/user/user_cubit.dart';
 import 'package:tracking/pages/cards/wallet_balance_details.dart';
@@ -16,11 +16,7 @@ import 'package:tracking/widgets/transaction_item.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class TypeDataChart {
-  TypeDataChart(
-    this.periode,
-    this.totalExpense,
-    this.totalIncome,
-  );
+  TypeDataChart(this.periode, this.totalExpense, this.totalIncome);
 
   final String periode;
   final int totalIncome;
@@ -47,8 +43,11 @@ class _WalletPageState extends State<WalletPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Hormati status bar / notch / Dynamic Island di iOS & Android.
+    final topPadding = math.max(50.0, MediaQuery.paddingOf(context).top + 10);
+
     return ListView(
-      padding: const EdgeInsets.only(top: 50, bottom: 30),
+      padding: EdgeInsets.only(top: topPadding, bottom: 30),
       children: [
         _titleSection(),
         _cardSection(),
@@ -84,7 +83,8 @@ class _WalletPageState extends State<WalletPage> {
                             const TextSpan(text: "Hi, "),
                             TextSpan(
                               text: toTitleCase(
-                                  state.userProfile.data.name.split(' ')[0]),
+                                state.userProfile.data.name.split(' ')[0],
+                              ),
                             ),
                           ],
                           style: blackTextStyle.copyWith(
@@ -111,8 +111,10 @@ class _WalletPageState extends State<WalletPage> {
                 Text(
                   'How are you today',
                   style: greyTextStyle.copyWith(
-                      color: kGreyColor.withOpacity(.9), fontSize: 12),
-                )
+                    color: kGreyColor.withValues(alpha: .9),
+                    fontSize: 12,
+                  ),
+                ),
               ],
             ),
           ),
@@ -120,24 +122,17 @@ class _WalletPageState extends State<WalletPage> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             margin: const EdgeInsets.only(right: 5),
             decoration: BoxDecoration(
-              color: kGreenColor.withOpacity(.05),
+              color: kGreenColor.withValues(alpha: .05),
               borderRadius: BorderRadius.circular(40),
-              border: Border.all(color: kGreenColor.withOpacity(.3)),
+              border: Border.all(color: kGreenColor.withValues(alpha: .3)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.card_giftcard_rounded,
-                  size: 20,
-                  color: kGreenColor,
-                ),
+                Icon(Icons.card_giftcard_rounded, size: 20, color: kGreenColor),
                 const SizedBox(width: 5),
-                Text(
-                  "Reward",
-                  style: greenTextStyle,
-                )
+                Text("Reward", style: greenTextStyle),
               ],
             ),
           ),
@@ -166,10 +161,11 @@ class _WalletPageState extends State<WalletPage> {
                   vaNumber: state.walletSelected.vaNumber,
                   number: state.walletSelected.number,
                   exp: state.walletSelected.exp,
-                  styleCard: WalletThemeType.values
-                      .byName(state.walletSelected.styleCard),
-                  currency:
-                      state.walletSelected.currencyId.value!.toUpperCase(),
+                  styleCard: WalletThemeData.typeFromName(
+                    state.walletSelected.styleCard,
+                  ),
+                  currency: (state.walletSelected.currencyId.value ?? '-')
+                      .toUpperCase(),
                 );
               }
               return const WalletItem();
@@ -200,8 +196,11 @@ class _WalletPageState extends State<WalletPage> {
   }
 
   Widget _listButtonSection() {
-    Widget itemButton(Function onNavigation,
-        {String title = "", double padding = 13}) {
+    Widget itemButton(
+      Function onNavigation, {
+      String title = "",
+      double padding = 13,
+    }) {
       return GestureDetector(
         onTap: () => onNavigation(),
         child: Container(
@@ -211,13 +210,11 @@ class _WalletPageState extends State<WalletPage> {
           margin: const EdgeInsets.only(bottom: 20),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            color: kGreyColor.withOpacity(.15),
+            color: kGreyColor.withValues(alpha: .15),
           ),
           child: Container(
             decoration: BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage('assets/$title.png'),
-              ),
+              image: DecorationImage(image: AssetImage('assets/$title.png')),
             ),
           ),
         ),
@@ -317,11 +314,7 @@ class _WalletPageState extends State<WalletPage> {
               child: Row(
                 children: [
                   buildCashflowItem(true, "Income", totalIncome),
-                  Container(
-                    height: 50,
-                    width: .3,
-                    color: kGreyColor,
-                  ),
+                  Container(height: 50, width: .3, color: kGreyColor),
                   buildCashflowItem(false, "Expense", totalExpense),
                 ],
               ),
@@ -333,11 +326,7 @@ class _WalletPageState extends State<WalletPage> {
             child: Row(
               children: [
                 buildCashflowItem(true, "Income", 0),
-                Container(
-                  height: 50,
-                  width: .3,
-                  color: kGreyColor,
-                ),
+                Container(height: 50, width: .3, color: kGreyColor),
                 buildCashflowItem(false, "Expense", 0),
               ],
             ),
@@ -369,8 +358,9 @@ class _WalletPageState extends State<WalletPage> {
             builder: (context, state) {
               if (state is TransactionLoading) {
               } else if (state is TransactionSuccess) {
-                List<TypeDataChart> dChart =
-                    state.transactionPeriode.data.map((everyItem) {
+                List<TypeDataChart> dChart = state.transactionPeriode.data.map((
+                  everyItem,
+                ) {
                   return TypeDataChart(
                     everyItem.periode,
                     everyItem.expense,
@@ -424,9 +414,9 @@ class _WalletPageState extends State<WalletPage> {
                         // Custom formatter untuk label data
                         builder:
                             (data, point, series, pointIndex, seriesIndex) {
-                          final value = data.totalIncome;
-                          return Text(formatCurrency(value));
-                        },
+                              final value = data.totalIncome;
+                              return Text(formatCurrency(value));
+                            },
                       ),
                     ),
                     // LineSeries<TypeDataChart, String>(
@@ -463,9 +453,9 @@ class _WalletPageState extends State<WalletPage> {
                         isVisible: true,
                         builder:
                             (data, point, series, pointIndex, seriesIndex) {
-                          final value = data.totalExpense;
-                          return Text(formatCurrency(value));
-                        },
+                              final value = data.totalExpense;
+                              return Text(formatCurrency(value));
+                            },
                       ),
                     ),
                     // LineSeries<TypeDataChart, String>(

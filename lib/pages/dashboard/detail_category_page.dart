@@ -1,6 +1,4 @@
-// ignore_for_file: no_leading_underscores_for_local_identifiers, unused_element
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tracking/models/transaction_model.dart';
 import 'package:tracking/pages/dashboard/cubit/transaction_cubit.dart';
@@ -31,8 +29,17 @@ class DetailCategoryPage extends StatefulWidget {
 
 class _DetailCategoryPageState extends State<DetailCategoryPage> {
   late int selectedIndex;
-  late PeriodeProp dataSelected;
-  late String labelSelected;
+  String labelSelected = '';
+
+  /// Data periode terpilih. Default kosong agar tampilan loading/error
+  /// tidak crash (sebelumnya `late` → LateInitializationError).
+  PeriodeProp dataSelected = PeriodeProp(
+    periode: '',
+    income: 0,
+    expense: 0,
+    totalCategory: 0,
+    listData: const [],
+  );
 
   List<ChartData> dBarChart = [];
 
@@ -50,7 +57,12 @@ class _DetailCategoryPageState extends State<DetailCategoryPage> {
   @override
   void initState() {
     super.initState();
-    selectedIndex = 11 - (DateTime.now().month - 1);
+    // Pastikan index selalu dalam rentang data chart (mencegah RangeError
+    // pada bulan Januari–April).
+    selectedIndex = (11 - (DateTime.now().month - 1)).clamp(
+      0,
+      getChartData.length - 1,
+    );
   }
 
   @override
@@ -62,17 +74,17 @@ class _DetailCategoryPageState extends State<DetailCategoryPage> {
       backgroundColor: kBaseColors,
       body: BlocBuilder<TransactionCubit, TransactionState>(
         builder: (context, state) {
-          if (state is TransactionLoading) {
-          } else if (state is TransactionSuccess) {
-            dataSelected = state.transactionPeriode.data[0];
-            labelSelected = state.transactionPeriode.data[0].periode;
-            dBarChart =
-                state.transactionPeriode.data[0].listData.map((everyItem) {
-              if (everyItem.categoryName == widget.title) {
-                return ChartData(everyItem.date, everyItem.totalAmount);
-              }
-              return ChartData(everyItem.date, everyItem.totalAmount);
-            }).toList();
+          if (state is TransactionSuccess &&
+              state.transactionPeriode.data.isNotEmpty) {
+            final periode = state.transactionPeriode.data.first;
+            dataSelected = periode;
+            labelSelected = periode.periode;
+            dBarChart = periode.listData
+                .map(
+                  (everyItem) =>
+                      ChartData(everyItem.date, everyItem.totalAmount),
+                )
+                .toList();
             return ListView(
               padding: EdgeInsets.symmetric(horizontal: defaultMargin),
               children: [
@@ -90,7 +102,7 @@ class _DetailCategoryPageState extends State<DetailCategoryPage> {
   }
 
   Widget _buildTransactionListSection() {
-    List<Widget> _buildEmptyTransactionMessage() {
+    List<Widget> buildEmptyTransactionMessage() {
       return [
         SizedBox(
           height: 150,
@@ -133,7 +145,7 @@ class _DetailCategoryPageState extends State<DetailCategoryPage> {
                   }
                   return const SizedBox();
                 }).toList()
-              : _buildEmptyTransactionMessage(),
+              : buildEmptyTransactionMessage(),
         ),
       ),
     );
@@ -148,10 +160,10 @@ class _DetailCategoryPageState extends State<DetailCategoryPage> {
       title: Row(
         children: [
           GestureDetector(
-            onTap: () => Navigator.pop(context),
+            onTap: () => Navigator.maybePop(context),
             child: Container(
               padding: const EdgeInsets.all(8),
-              child: const Icon(Icons.chevron_left, color: Colors.black),
+              child: Icon(Icons.adaptive.arrow_back, color: Colors.black),
             ),
           ),
           Expanded(
@@ -174,10 +186,12 @@ class _DetailCategoryPageState extends State<DetailCategoryPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text.rich(
-            TextSpan(children: [
-              const TextSpan(text: "Spending · "),
-              TextSpan(text: labelSelected),
-            ]),
+            TextSpan(
+              children: [
+                const TextSpan(text: "Spending · "),
+                TextSpan(text: labelSelected),
+              ],
+            ),
             style: greyTextStyle.copyWith(fontSize: 14),
           ),
           const SizedBox(height: 5),
@@ -191,9 +205,9 @@ class _DetailCategoryPageState extends State<DetailCategoryPage> {
   }
 
   Widget _buildCashflowSection() {
-    Widget _buildCashflowItem(bool isIncome, String title, int amount) {
+    Widget buildCashflowItem(bool isIncome, String title, int amount) {
       return SizedBox(
-        width: MediaQuery.of(context).size.width / 2.23,
+        width: (MediaQuery.sizeOf(context).width - defaultMargin * 2) / 2,
         height: 60,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -216,27 +230,30 @@ class _DetailCategoryPageState extends State<DetailCategoryPage> {
                 ),
               ),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TweenAnimationBuilder<int>(
-                  tween: IntTween(
-                    begin: amount == 0 ? 0 : amount ~/ 2,
-                    end: amount,
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TweenAnimationBuilder<int>(
+                    tween: IntTween(
+                      begin: amount == 0 ? 0 : amount ~/ 2,
+                      end: amount,
+                    ),
+                    duration: const Duration(milliseconds: 1100),
+                    builder: (context, value, child) {
+                      return Text(
+                        formatRupiah(value),
+                        style: greenTextStyle.copyWith(
+                          color: isIncome ? Colors.green[300] : Colors.red[300],
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      );
+                    },
                   ),
-                  duration: const Duration(milliseconds: 1100),
-                  builder: (context, value, child) {
-                    return Text(
-                      formatRupiah(value),
-                      style: greenTextStyle.copyWith(
-                        color: isIncome ? Colors.green[300] : Colors.red[300],
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    );
-                  },
-                ),
-                Text(title, style: greyTextStyle),
-              ],
+                  Text(title, style: greyTextStyle),
+                ],
+              ),
             ),
           ],
         ),
@@ -249,8 +266,8 @@ class _DetailCategoryPageState extends State<DetailCategoryPage> {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _buildCashflowItem(true, "Income", dataSelected.income),
-          _buildCashflowItem(false, "Spending", dataSelected.expense),
+          buildCashflowItem(true, "Income", dataSelected.income),
+          buildCashflowItem(false, "Spending", dataSelected.expense),
         ],
       ),
     );
@@ -288,8 +305,10 @@ class _DetailCategoryPageState extends State<DetailCategoryPage> {
               borderRadius: BorderRadius.circular(7),
               color: Colors.grey[200],
               onPointTap: (pointInteractionDetails) {
+                final index = pointInteractionDetails.pointIndex;
+                if (index == null) return;
                 setState(() {
-                  selectedIndex = pointInteractionDetails.pointIndex!;
+                  selectedIndex = index;
                 });
               },
               pointColorMapper: (ChartData data, int index) {
@@ -297,7 +316,7 @@ class _DetailCategoryPageState extends State<DetailCategoryPage> {
                     ? kPrimaryV2Color
                     : Colors.grey[200];
               },
-            )
+            ),
           ],
         ),
       ),
@@ -320,10 +339,7 @@ class _DetailCategoryPageState extends State<DetailCategoryPage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'My Pocket',
-                style: greyTextStyle.copyWith(fontSize: 16),
-              ),
+              Text('My Pocket', style: greyTextStyle.copyWith(fontSize: 16)),
             ],
           ),
         ),

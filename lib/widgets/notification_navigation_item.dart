@@ -1,12 +1,10 @@
-// ignore_for_file: must_be_immutable
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/pages/notification_page.dart';
 import 'package:tracking/utils/custom_widget.dart';
 
 class NotificationNavigationItem extends StatelessWidget {
-  bool isShowNotif;
-  NotificationNavigationItem({super.key, required this.isShowNotif});
+  final bool isShowNotif;
+  const NotificationNavigationItem({super.key, required this.isShowNotif});
 
   @override
   Widget build(BuildContext context) {

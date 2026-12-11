@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:tracking/theme.dart';
 
@@ -21,8 +21,9 @@ class SkelatonTrxList extends StatelessWidget {
                 width: 60,
                 margin: const EdgeInsets.only(right: 15),
                 decoration: BoxDecoration(
-                    color: kLineDarkColor,
-                    borderRadius: BorderRadius.circular(5)),
+                  color: kLineDarkColor,
+                  borderRadius: BorderRadius.circular(5),
+                ),
               ),
               Column(
                 mainAxisAlignment: MainAxisAlignment.start,
@@ -33,18 +34,20 @@ class SkelatonTrxList extends StatelessWidget {
                     width: 150,
                     margin: const EdgeInsets.only(bottom: 10),
                     decoration: BoxDecoration(
-                        color: kLineDarkColor,
-                        borderRadius: BorderRadius.circular(5)),
+                      color: kLineDarkColor,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
                   ),
                   Container(
                     height: 18,
                     width: 200,
                     decoration: BoxDecoration(
-                        color: kLineDarkColor,
-                        borderRadius: BorderRadius.circular(5)),
-                  )
+                      color: kLineDarkColor,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                  ),
                 ],
-              )
+              ),
             ],
           ),
         ),
@@ -60,9 +63,11 @@ class SkelatonTrxList extends StatelessWidget {
           return Container(
             padding: const EdgeInsets.only(top: 20),
             decoration: BoxDecoration(
-                color: kWhiteColor,
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(18))),
+              color: kWhiteColor,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(18),
+              ),
+            ),
             child: Stack(
               children: [
                 Container(
@@ -90,23 +95,28 @@ class SkelatonTrxList extends StatelessWidget {
                       width: 50,
                       margin: const EdgeInsets.only(bottom: 10),
                       decoration: BoxDecoration(
-                          color: kDoveGreyColor,
-                          borderRadius:
-                              const BorderRadius.all(Radius.circular(18))),
+                        color: kDoveGreyColor,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(18),
+                        ),
+                      ),
                     ),
                     Container(
                       padding: EdgeInsets.only(
-                          bottom: 15,
-                          left: defaultMargin,
-                          right: defaultMargin),
+                        bottom: 15,
+                        left: defaultMargin,
+                        right: defaultMargin,
+                      ),
                       decoration: BoxDecoration(color: kWhiteColor),
                       child: Row(
                         children: [
                           Text(
                             "Transaksi",
                             style: blackTextStyle.copyWith(
-                                fontSize: 16, fontWeight: semibold),
-                          )
+                              fontSize: 16,
+                              fontWeight: semibold,
+                            ),
+                          ),
                         ],
                       ),
                     ),

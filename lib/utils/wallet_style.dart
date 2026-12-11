@@ -1,12 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// ENUM untuk daftar tema yang tersedia
-enum WalletThemeType {
-  neumorphismLite,
-  oceanBreeze,
-  neonPurple,
-  emeraldGlow,
-}
+enum WalletThemeType { neumorphismLite, oceanBreeze, neonPurple, emeraldGlow }
 
 /// MODEL untuk struktur warna tema
 class WalletTheme {
@@ -54,6 +49,18 @@ class WalletThemeData {
 
   /// Fungsi untuk mengambil theme berdasarkan enum
   static WalletTheme get(WalletThemeType type) {
-    return themes[type]!;
+    return themes[type] ?? themes[WalletThemeType.neumorphismLite]!;
+  }
+
+  /// Konversi nama style dari API ke enum. Nama yang tidak dikenal
+  /// dikembalikan ke [fallback] agar tidak terjadi ArgumentError (crash).
+  static WalletThemeType typeFromName(
+    String name, {
+    WalletThemeType fallback = WalletThemeType.emeraldGlow,
+  }) {
+    for (final type in WalletThemeType.values) {
+      if (type.name == name) return type;
+    }
+    return fallback;
   }
 }

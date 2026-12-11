@@ -1,5 +1,5 @@
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/theme.dart';
 import 'package:tracking/utils/others.dart';
 
@@ -18,6 +18,11 @@ class CustomizeWalletPage extends StatefulWidget {
 class _CustomizeWalletPageState extends State<CustomizeWalletPage> {
   final CarouselSliderController _controller = CarouselSliderController();
   int selectedWalletIndex = 0;
+
+  /// Proses decode + rotasi gambar cukup sekali. Sebelumnya future dibuat
+  /// ulang di setiap build (4 kartu × setiap setState) sehingga UI tersendat.
+  late final Future<DecorationImage> _rotatedBackground =
+      getRotatedDecorationImage(imgUrl: 'assets/img_background.png');
 
   @override
   Widget build(BuildContext context) {
@@ -62,13 +67,10 @@ class _CustomizeWalletPageState extends State<CustomizeWalletPage> {
               ),
               child: Text(
                 "Save",
-                style: whiteTextStyle.copyWith(
-                  fontWeight: bold,
-                  fontSize: 16,
-                ),
+                style: whiteTextStyle.copyWith(fontWeight: bold, fontSize: 16),
               ),
             ),
-          )
+          ),
         ],
       ),
     );
@@ -83,13 +85,11 @@ class _CustomizeWalletPageState extends State<CustomizeWalletPage> {
       title: Row(
         children: [
           GestureDetector(
-            onTap: () => Navigator.pop(context),
+            onTap: () => Navigator.maybePop(context),
             child: Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.chevron_left, color: Colors.black),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+              child: Icon(Icons.adaptive.arrow_back, color: Colors.black),
             ),
           ),
           Expanded(
@@ -114,11 +114,7 @@ class _CustomizeWalletPageState extends State<CustomizeWalletPage> {
       required Color bottomColor,
     }) {
       return GestureDetector(
-        onTap: () {
-          setState(() {
-            _controller.animateToPage(index);
-          });
-        },
+        onTap: () => _controller.animateToPage(index),
         child: Transform.rotate(
           angle: math.pi / 2, // rotasi 90° → kamu bisa ubah kapan saja
           child: Container(
@@ -128,7 +124,7 @@ class _CustomizeWalletPageState extends State<CustomizeWalletPage> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(50),
               border: Border.all(
-                color: kBlackColor.withOpacity(.1),
+                color: kBlackColor.withValues(alpha: .1),
                 width: 1,
               ),
             ),
@@ -151,7 +147,7 @@ class _CustomizeWalletPageState extends State<CustomizeWalletPage> {
             title,
             style: whiteTextStyle.copyWith(
               fontSize: 12,
-              color: kWhiteColor.withOpacity(.8),
+              color: kWhiteColor.withValues(alpha: .8),
             ),
           ),
           Text(
@@ -168,9 +164,12 @@ class _CustomizeWalletPageState extends State<CustomizeWalletPage> {
 
     Widget cardItem(String title, EdgeInsets margin, WalletTheme colorStyle) {
       return FutureBuilder(
-        future: getRotatedDecorationImage(imgUrl: 'assets/img_background.png'),
+        future: _rotatedBackground,
         builder: (context, snapshot) {
-          if (!snapshot.hasData) return const SizedBox();
+          // Saat gagal memuat gambar, kartu tetap tampil tanpa background.
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const SizedBox();
+          }
 
           return Container(
             margin: margin,
@@ -187,9 +186,7 @@ class _CustomizeWalletPageState extends State<CustomizeWalletPage> {
                 double spacing = containerHeight / 5;
 
                 return Container(
-                  padding: EdgeInsets.symmetric(
-                    vertical: spacing / 1.5,
-                  ),
+                  padding: EdgeInsets.symmetric(vertical: spacing / 1.5),
                   child: Align(
                     alignment: Alignment.bottomLeft,
                     child: Transform.rotate(
@@ -237,7 +234,7 @@ class _CustomizeWalletPageState extends State<CustomizeWalletPage> {
                               const SizedBox(width: 12),
                               itemCard("Currency", "USD"),
                             ],
-                          )
+                          ),
                         ],
                       ),
                     ),
@@ -251,7 +248,7 @@ class _CustomizeWalletPageState extends State<CustomizeWalletPage> {
     }
 
     return Container(
-      width: MediaQuery.of(context).size.width,
+      width: MediaQuery.sizeOf(context).width,
       alignment: Alignment.center,
       margin: const EdgeInsets.only(bottom: 20),
       color: kSecondBaseColor,
@@ -261,7 +258,7 @@ class _CustomizeWalletPageState extends State<CustomizeWalletPage> {
           Container(
             height: 400,
             color: kSecondBaseColor,
-            width: MediaQuery.of(context).size.width,
+            width: MediaQuery.sizeOf(context).width,
             child: CarouselSlider(
               carouselController: _controller,
               items: [
@@ -321,7 +318,7 @@ class _CustomizeWalletPageState extends State<CustomizeWalletPage> {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: kBlackColor.withOpacity(.1),
+                  color: kBlackColor.withValues(alpha: .1),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -333,35 +330,42 @@ class _CustomizeWalletPageState extends State<CustomizeWalletPage> {
                 changeColorItem(
                   title: "neumorphismLite",
                   index: 0,
-                  topColor: WalletThemeData.get(WalletThemeType.neumorphismLite)
-                      .primaryColor,
-                  bottomColor:
-                      WalletThemeData.get(WalletThemeType.neumorphismLite)
-                          .secondaryColor,
+                  topColor: WalletThemeData.get(
+                    WalletThemeType.neumorphismLite,
+                  ).primaryColor,
+                  bottomColor: WalletThemeData.get(
+                    WalletThemeType.neumorphismLite,
+                  ).secondaryColor,
                 ),
                 changeColorItem(
                   title: "neonPurple",
                   index: 1,
-                  topColor: WalletThemeData.get(WalletThemeType.neonPurple)
-                      .primaryColor,
-                  bottomColor: WalletThemeData.get(WalletThemeType.neonPurple)
-                      .secondaryColor,
+                  topColor: WalletThemeData.get(
+                    WalletThemeType.neonPurple,
+                  ).primaryColor,
+                  bottomColor: WalletThemeData.get(
+                    WalletThemeType.neonPurple,
+                  ).secondaryColor,
                 ),
                 changeColorItem(
                   title: "oceanBreeze",
                   index: 2,
-                  topColor: WalletThemeData.get(WalletThemeType.oceanBreeze)
-                      .primaryColor,
-                  bottomColor: WalletThemeData.get(WalletThemeType.oceanBreeze)
-                      .secondaryColor,
+                  topColor: WalletThemeData.get(
+                    WalletThemeType.oceanBreeze,
+                  ).primaryColor,
+                  bottomColor: WalletThemeData.get(
+                    WalletThemeType.oceanBreeze,
+                  ).secondaryColor,
                 ),
                 changeColorItem(
                   title: "emeraldGlow",
                   index: 3,
-                  topColor: WalletThemeData.get(WalletThemeType.emeraldGlow)
-                      .primaryColor,
-                  bottomColor: WalletThemeData.get(WalletThemeType.emeraldGlow)
-                      .secondaryColor,
+                  topColor: WalletThemeData.get(
+                    WalletThemeType.emeraldGlow,
+                  ).primaryColor,
+                  bottomColor: WalletThemeData.get(
+                    WalletThemeType.emeraldGlow,
+                  ).secondaryColor,
                 ),
               ],
             ),
@@ -372,8 +376,9 @@ class _CustomizeWalletPageState extends State<CustomizeWalletPage> {
   }
 }
 
-Future<DecorationImage> getRotatedDecorationImage(
-    {required String imgUrl}) async {
+Future<DecorationImage> getRotatedDecorationImage({
+  required String imgUrl,
+}) async {
   final data = await rootBundle.load(imgUrl);
   final bytes = data.buffer.asUint8List();
 
@@ -390,18 +395,29 @@ Future<DecorationImage> getRotatedDecorationImage(
   canvas.rotate(math.pi / 2);
   canvas.drawImage(original, ui.Offset.zero, ui.Paint());
 
-  final rotated =
-      await recorder.endRecording().toImage(original.height, original.width);
+  final rotated = await recorder.endRecording().toImage(
+    original.height,
+    original.width,
+  );
 
   final rotatedBytes = await rotated.toByteData(format: ui.ImageByteFormat.png);
-  final Uint8List finalBytes = rotatedBytes!.buffer.asUint8List();
+
+  // Lepaskan memori native image setelah tidak dipakai.
+  original.dispose();
+  rotated.dispose();
+  codec.dispose();
+
+  if (rotatedBytes == null) {
+    throw StateError('Gagal mengonversi gambar $imgUrl');
+  }
+  final Uint8List finalBytes = rotatedBytes.buffer.asUint8List();
 
   return DecorationImage(
     image: MemoryImage(finalBytes),
     fit: BoxFit.contain,
     alignment: Alignment.centerLeft,
     colorFilter: ColorFilter.mode(
-      kWhiteColor.withOpacity(.15),
+      kWhiteColor.withValues(alpha: .15),
       BlendMode.srcIn,
     ),
   );
@@ -411,10 +427,7 @@ class HalfCirclePainter extends CustomPainter {
   final Color topColor;
   final Color bottomColor;
 
-  HalfCirclePainter({
-    required this.topColor,
-    required this.bottomColor,
-  });
+  HalfCirclePainter({required this.topColor, required this.bottomColor});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -428,14 +441,16 @@ class HalfCirclePainter extends CustomPainter {
       ..color = bottomColor
       ..style = PaintingStyle.fill;
 
-    final rect =
-        Rect.fromCircle(center: Offset(radius, radius), radius: radius);
+    final rect = Rect.fromCircle(
+      center: Offset(radius, radius),
+      radius: radius,
+    );
 
     // Atas (top)
     canvas.drawArc(
       rect,
-      -3.14 / 2, // -90°
-      3.14, // 180°
+      -math.pi / 2, // -90°
+      math.pi, // 180°
       true,
       paintTop,
     );
@@ -443,13 +458,15 @@ class HalfCirclePainter extends CustomPainter {
     // Bawah (bottom)
     canvas.drawArc(
       rect,
-      3.14 / 2, // 90°
-      3.14, // 180°
+      math.pi / 2, // 90°
+      math.pi, // 180°
       true,
       paintBottom,
     );
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+  bool shouldRepaint(covariant HalfCirclePainter oldDelegate) =>
+      oldDelegate.topColor != topColor ||
+      oldDelegate.bottomColor != bottomColor;
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/theme.dart';
 
 class CustomDropdownItem extends StatefulWidget {
@@ -43,9 +43,7 @@ class _CustomDropdownItemState extends State<CustomDropdownItem> {
             widget.title,
             style: blackTextStyle.copyWith(fontWeight: regular, fontSize: 14),
           ),
-          const SizedBox(
-            height: 6,
-          ),
+          const SizedBox(height: 6),
           Container(
             alignment: Alignment.center,
             width: widget.width, // Set lebar dropdown

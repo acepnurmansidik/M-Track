@@ -1,49 +1,51 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-Color kBlackColor = const Color(0xff222222);
-Color kPrimaryColor = const Color(0xff5C40CC);
-Color kSecondaryColor = const Color(0x001666fa);
-Color kGreyColor = const Color(0xff9698A9);
-Color kSecondGreyColor = const Color(0xffd9d9ce);
-Color kDoveGreyColor = const Color(0xff626262);
-Color kGreenColor = const Color(0xff68c481);
-Color kWhiteColor = const Color(0xffFFFFFF);
-Color kRedColor = const Color(0xffEB70A5);
-Color kBlueColor = const Color(0xff4AAEFF);
-Color kBackgroundColor = const Color(0xfff0efeb);
-Color kBackgroundNotifColor = const Color(0xff464652);
-Color kDarkBlueColor = const Color(0xff7c7cfc);
-Color kLineDarkColor = const Color(0xffEAEAEA);
+const Color kBlackColor = Color(0xff222222);
+const Color kPrimaryColor = Color(0xff5C40CC);
+const Color kSecondaryColor = Color(0x001666fa);
+const Color kGreyColor = Color(0xff9698A9);
+const Color kSecondGreyColor = Color(0xffd9d9ce);
+const Color kDoveGreyColor = Color(0xff626262);
+const Color kGreenColor = Color(0xff68c481);
+const Color kWhiteColor = Color(0xffFFFFFF);
+const Color kRedColor = Color(0xffEB70A5);
+const Color kBlueColor = Color(0xff4AAEFF);
+const Color kBackgroundColor = Color(0xfff0efeb);
+const Color kBackgroundNotifColor = Color(0xff464652);
+const Color kDarkBlueColor = Color(0xff7c7cfc);
+const Color kLineDarkColor = Color(0xffEAEAEA);
 
-TextStyle blackTextStyle = GoogleFonts.poppins(color: kBlackColor);
-TextStyle secondaryTextStyle = GoogleFonts.poppins(color: kSecondaryColor);
-TextStyle greyTextStyle = GoogleFonts.poppins(color: kDoveGreyColor);
-TextStyle greenTextStyle = GoogleFonts.poppins(color: kGreenColor);
-TextStyle whiteTextStyle = GoogleFonts.poppins(color: kWhiteColor);
-TextStyle redTextStyle = GoogleFonts.poppins(color: kRedColor);
-TextStyle darkBlueTextStyle = GoogleFonts.poppins(color: kDarkBlueColor);
+final TextStyle blackTextStyle = GoogleFonts.poppins(color: kBlackColor);
+final TextStyle secondaryTextStyle = GoogleFonts.poppins(
+  color: kSecondaryColor,
+);
+final TextStyle greyTextStyle = GoogleFonts.poppins(color: kDoveGreyColor);
+final TextStyle greenTextStyle = GoogleFonts.poppins(color: kGreenColor);
+final TextStyle whiteTextStyle = GoogleFonts.poppins(color: kWhiteColor);
+final TextStyle redTextStyle = GoogleFonts.poppins(color: kRedColor);
+final TextStyle darkBlueTextStyle = GoogleFonts.poppins(color: kDarkBlueColor);
 
 // Versi 2
-Color kSecondaryV2Color = const Color(0xfff5f5fc);
-Color kThirdV2Color = const Color(0xff051237);
-Color kPrimaryV2Color = const Color(0xff1A56DB);
-TextStyle primaryTextStyle = GoogleFonts.poppins(color: kPrimaryV2Color);
+const Color kSecondaryV2Color = Color(0xfff5f5fc);
+const Color kThirdV2Color = Color(0xff051237);
+const Color kPrimaryV2Color = Color(0xff1A56DB);
+final TextStyle primaryTextStyle = GoogleFonts.poppins(color: kPrimaryV2Color);
 
-Color kBaseColors = const Color(0xffffffff);
-Color kSecondBaseColor = const Color(0xfff8f9fd);
-Color kThirdColor = const Color(0xf9f9f9ff);
+const Color kBaseColors = Color(0xffffffff);
+const Color kSecondBaseColor = Color(0xfff8f9fd);
+const Color kThirdColor = Color(0xf9f9f9ff);
 
-TextStyle newBlackTextStyle = GoogleFonts.roboto(color: kBlackColor);
+final TextStyle newBlackTextStyle = GoogleFonts.roboto(color: kBlackColor);
 
-FontWeight light = FontWeight.w300;
-FontWeight regular = FontWeight.w400;
-FontWeight medium = FontWeight.w500;
-FontWeight semibold = FontWeight.w600;
-FontWeight bold = FontWeight.w700;
-FontWeight extraBold = FontWeight.w800;
-FontWeight black = FontWeight.w900;
+const FontWeight light = FontWeight.w300;
+const FontWeight regular = FontWeight.w400;
+const FontWeight medium = FontWeight.w500;
+const FontWeight semibold = FontWeight.w600;
+const FontWeight bold = FontWeight.w700;
+const FontWeight extraBold = FontWeight.w800;
+const FontWeight black = FontWeight.w900;
 
-double defaultMargin = 20;
+const double defaultMargin = 20;
 
-double primarySizeFont = 40;
+const double primarySizeFont = 40;

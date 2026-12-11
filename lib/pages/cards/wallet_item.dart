@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/pages/cards/customize_wallet_page.dart';
 import 'package:tracking/theme.dart';
 import 'package:tracking/utils/custom_widget.dart';
@@ -59,24 +59,20 @@ class WalletItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.of(context).push(
-          createRoute(const CustomizeWalletPage()),
-        );
+        Navigator.of(context).push(createRoute(const CustomizeWalletPage()));
       },
       child: Container(
         height: 200,
-        padding: EdgeInsets.symmetric(
-          horizontal: defaultMargin,
-          vertical: 15,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: defaultMargin, vertical: 15),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          color: WalletThemeData.get(styleCard)
-              .primaryColor, // gunakan style card dari enum/theme
+          color: WalletThemeData.get(
+            styleCard,
+          ).primaryColor, // gunakan style card dari enum/theme
           image: DecorationImage(
             image: const AssetImage('assets/img_background.png'),
             colorFilter: ColorFilter.mode(
-              kWhiteColor.withOpacity(.15),
+              kWhiteColor.withValues(alpha: .15),
               BlendMode.srcIn,
             ),
           ),
@@ -121,8 +117,9 @@ class WalletItem extends StatelessWidget {
                     image: DecorationImage(
                       image: const AssetImage('assets/contactless-payment.png'),
                       colorFilter: ColorFilter.mode(
-                        WalletThemeData.get(styleCard)
-                            .accentColor, // gunakan style card dari enum/theme
+                        WalletThemeData.get(
+                          styleCard,
+                        ).accentColor, // gunakan style card dari enum/theme
                         BlendMode.srcIn,
                       ),
                     ),
@@ -137,10 +134,7 @@ class WalletItem extends StatelessWidget {
             Expanded(
               child: Text(
                 vaNumber,
-                style: whiteTextStyle.copyWith(
-                  fontSize: 20,
-                  fontWeight: light,
-                ),
+                style: whiteTextStyle.copyWith(fontSize: 20, fontWeight: light),
               ),
             ),
 

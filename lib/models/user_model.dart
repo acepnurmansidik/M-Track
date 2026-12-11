@@ -1,3 +1,5 @@
+import 'package:tracking/utils/http_helper.dart';
+
 class UserModelProps {
   bool success;
   String message;
@@ -11,9 +13,9 @@ class UserModelProps {
 
   factory UserModelProps.fromJson(Map<String, dynamic> json) {
     return UserModelProps(
-      success: json["success"],
-      message: json["message"],
-      data: UserModelDaum.fromJson(json["data"]),
+      success: parseBool(json["success"]),
+      message: parseString(json["message"]),
+      data: UserModelDaum.fromJson(parseMap(json["data"])),
     );
   }
 }
@@ -35,11 +37,11 @@ class UserModelDaum {
 
   factory UserModelDaum.fromJson(Map<String, dynamic> json) {
     return UserModelDaum(
-      sId: json['_id'],
-      name: json['name'],
-      deviceToken: json['device_token'],
-      email: json['email'],
-      joinedAt: json['joined_at'],
+      sId: parseString(json['_id']),
+      name: parseString(json['name']),
+      deviceToken: parseString(json['device_token']),
+      email: parseString(json['email']),
+      joinedAt: parseString(json['joined_at']),
     );
   }
 }

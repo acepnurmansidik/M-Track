@@ -1,6 +1,6 @@
-// ignore_for_file: unused_local_variable
+import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:tracking/pages/dashboard/cubit/transaction_cubit.dart';
@@ -74,11 +74,14 @@ class _ActivityPageState extends State<ActivityPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Hormati status bar / notch / Dynamic Island di iOS & Android.
+    final topPadding = math.max(50.0, MediaQuery.paddingOf(context).top + 10);
+
     return ListView(
       padding: EdgeInsets.only(
         left: defaultMargin,
         right: defaultMargin,
-        top: 50,
+        top: topPadding,
         bottom: 30,
       ),
       children: [
@@ -93,18 +96,16 @@ class _ActivityPageState extends State<ActivityPage> {
     Widget filterItem(String title, int index) {
       return GestureDetector(
         onTap: () {
+          if (selectedIndexFilter == index) return;
           setState(() {
             selectedIndexFilter = index;
-            context.read<ChartCategoriesCubit>().fetchInitate(title);
           });
+          context.read<ChartCategoriesCubit>().fetchInitate(title);
         },
         child: Container(
           width: 65,
           alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 10,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           decoration: BoxDecoration(
             color: index == selectedIndexFilter
                 ? kPrimaryV2Color
@@ -118,7 +119,7 @@ class _ActivityPageState extends State<ActivityPage> {
               fontWeight: bold,
               color: index == selectedIndexFilter
                   ? kWhiteColor
-                  : kBlackColor.withOpacity(.8),
+                  : kBlackColor.withValues(alpha: .8),
               letterSpacing: 2,
             ),
           ),
@@ -129,7 +130,7 @@ class _ActivityPageState extends State<ActivityPage> {
     return Container(
       margin: const EdgeInsets.only(left: 45, right: 45, bottom: 30),
       decoration: BoxDecoration(
-        color: kGreyColor.withOpacity(.2),
+        color: kGreyColor.withValues(alpha: .2),
         borderRadius: BorderRadius.circular(50),
       ),
       child: Row(
@@ -151,21 +152,24 @@ class _ActivityPageState extends State<ActivityPage> {
         builder: (context, state) {
           if (state is ChartCategoriesLoading) {
           } else if (state is ChartCategoriesSuccess) {
-            final List<CategoryDataChart> dChartCategoiresPeriode =
-                state.categoryPeriode.data.map((everyItem) {
-              return CategoryDataChart(
-                everyItem.periode,
-                everyItem.totalEntertaiment,
-                everyItem.totalFoodDrink,
-                everyItem.totalFreelance,
-                everyItem.totalSalaryMonthly,
-                everyItem.totalOther,
-                everyItem.totalInvestment,
-                everyItem.totalTransportation,
-                everyItem.totalBonuses,
-                everyItem.totalShopping,
-              );
-            }).toList();
+            final List<CategoryDataChart> dChartCategoiresPeriode = state
+                .categoryPeriode
+                .data
+                .map((everyItem) {
+                  return CategoryDataChart(
+                    everyItem.periode,
+                    everyItem.totalEntertaiment,
+                    everyItem.totalFoodDrink,
+                    everyItem.totalFreelance,
+                    everyItem.totalSalaryMonthly,
+                    everyItem.totalOther,
+                    everyItem.totalInvestment,
+                    everyItem.totalTransportation,
+                    everyItem.totalBonuses,
+                    everyItem.totalShopping,
+                  );
+                })
+                .toList();
 
             return Container(
               margin: const EdgeInsets.only(bottom: 20),
@@ -199,9 +203,6 @@ class _ActivityPageState extends State<ActivityPage> {
                     dataLabelMapper: (CategoryDataChart chart, index) {
                       return formatCurrency(chart.totalEntertaiment);
                     },
-                    onPointTap: (pointInteractionDetails) {
-                      setState(() {});
-                    },
                   ),
                   ColumnSeries<CategoryDataChart, String>(
                     name: "Food & Drink",
@@ -213,9 +214,6 @@ class _ActivityPageState extends State<ActivityPage> {
                     dataLabelMapper: (CategoryDataChart chart, index) {
                       return formatCurrency(chart.totalFoodDrink);
                     },
-                    onPointTap: (pointInteractionDetails) {
-                      setState(() {});
-                    },
                   ),
                   ColumnSeries<CategoryDataChart, String>(
                     name: "Freelance",
@@ -225,10 +223,7 @@ class _ActivityPageState extends State<ActivityPage> {
                     yValueMapper: (CategoryDataChart chart, _) =>
                         chart.totalFreelance,
                     dataLabelMapper: (CategoryDataChart chart, index) {
-                      return formatCurrency(chart.totalSalaryMonthly);
-                    },
-                    onPointTap: (pointInteractionDetails) {
-                      setState(() {});
+                      return formatCurrency(chart.totalFreelance);
                     },
                   ),
                   ColumnSeries<CategoryDataChart, String>(
@@ -242,9 +237,6 @@ class _ActivityPageState extends State<ActivityPage> {
                     dataLabelMapper: (CategoryDataChart chart, index) {
                       return formatCurrency(chart.totalSalaryMonthly);
                     },
-                    onPointTap: (pointInteractionDetails) {
-                      setState(() {});
-                    },
                   ),
                   ColumnSeries<CategoryDataChart, String>(
                     name: "Other",
@@ -256,9 +248,6 @@ class _ActivityPageState extends State<ActivityPage> {
                     dataLabelSettings: const DataLabelSettings(isVisible: true),
                     dataLabelMapper: (CategoryDataChart chart, index) {
                       return formatCurrency(chart.totalOther);
-                    },
-                    onPointTap: (pointInteractionDetails) {
-                      setState(() {});
                     },
                   ),
                   ColumnSeries<CategoryDataChart, String>(
@@ -272,9 +261,6 @@ class _ActivityPageState extends State<ActivityPage> {
                     dataLabelMapper: (CategoryDataChart chart, index) {
                       return formatCurrency(chart.totalInvestment);
                     },
-                    onPointTap: (pointInteractionDetails) {
-                      setState(() {});
-                    },
                   ),
                   ColumnSeries<CategoryDataChart, String>(
                     name: "Transportation",
@@ -286,9 +272,6 @@ class _ActivityPageState extends State<ActivityPage> {
                     dataLabelSettings: const DataLabelSettings(isVisible: true),
                     dataLabelMapper: (CategoryDataChart chart, index) {
                       return formatCurrency(chart.totalTransportation);
-                    },
-                    onPointTap: (pointInteractionDetails) {
-                      setState(() {});
                     },
                   ),
                   ColumnSeries<CategoryDataChart, String>(
@@ -302,9 +285,6 @@ class _ActivityPageState extends State<ActivityPage> {
                     dataLabelMapper: (CategoryDataChart chart, index) {
                       return formatCurrency(chart.totalBonuses);
                     },
-                    onPointTap: (pointInteractionDetails) {
-                      setState(() {});
-                    },
                   ),
                   ColumnSeries<CategoryDataChart, String>(
                     name: "Shopping",
@@ -316,9 +296,6 @@ class _ActivityPageState extends State<ActivityPage> {
                     dataLabelSettings: const DataLabelSettings(isVisible: true),
                     dataLabelMapper: (CategoryDataChart chart, index) {
                       return formatCurrency(chart.totalShopping);
-                    },
-                    onPointTap: (pointInteractionDetails) {
-                      setState(() {});
                     },
                   ),
                 ],
@@ -356,9 +333,6 @@ class _ActivityPageState extends State<ActivityPage> {
                   yValueMapper: (CategoryDataChart chart, _) =>
                       chart.totalEntertaiment,
                   dataLabelSettings: const DataLabelSettings(isVisible: true),
-                  onPointTap: (pointInteractionDetails) {
-                    setState(() {});
-                  },
                 ),
                 ColumnSeries<CategoryDataChart, String>(
                   name: "Food & Drink",
@@ -368,9 +342,6 @@ class _ActivityPageState extends State<ActivityPage> {
                   yValueMapper: (CategoryDataChart chart, _) =>
                       chart.totalFoodDrink,
                   dataLabelSettings: const DataLabelSettings(isVisible: true),
-                  onPointTap: (pointInteractionDetails) {
-                    setState(() {});
-                  },
                 ),
                 ColumnSeries<CategoryDataChart, String>(
                   name: "Freelance",
@@ -380,9 +351,6 @@ class _ActivityPageState extends State<ActivityPage> {
                   yValueMapper: (CategoryDataChart chart, _) =>
                       chart.totalFreelance,
                   dataLabelSettings: const DataLabelSettings(isVisible: true),
-                  onPointTap: (pointInteractionDetails) {
-                    setState(() {});
-                  },
                 ),
                 ColumnSeries<CategoryDataChart, String>(
                   name: "Salary Monthly",
@@ -392,9 +360,6 @@ class _ActivityPageState extends State<ActivityPage> {
                   yValueMapper: (CategoryDataChart chart, _) =>
                       chart.totalSalaryMonthly,
                   dataLabelSettings: const DataLabelSettings(isVisible: true),
-                  onPointTap: (pointInteractionDetails) {
-                    setState(() {});
-                  },
                 ),
               ],
             ),
@@ -410,10 +375,7 @@ class _ActivityPageState extends State<ActivityPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Category',
-            style: greyTextStyle.copyWith(fontSize: 14),
-          ),
+          Text('Category', style: greyTextStyle.copyWith(fontSize: 14)),
           const SizedBox(height: 15),
           BlocBuilder<TransactionCubit, TransactionState>(
             builder: (context, state) {
@@ -443,7 +405,7 @@ class _ActivityPageState extends State<ActivityPage> {
                 ],
               );
             },
-          )
+          ),
         ],
       ),
     );

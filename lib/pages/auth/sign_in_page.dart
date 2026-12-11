@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/cubit/page_cubit.dart';
 import 'package:tracking/pages/auth/cubit/auth_cubit.dart';
 import 'package:tracking/theme.dart';
@@ -13,10 +13,17 @@ class SignInPage extends StatefulWidget {
 }
 
 class _SignInPageState extends State<SignInPage> {
-  TextEditingController emailController = TextEditingController(text: "");
-  TextEditingController passwordController = TextEditingController(text: "");
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
 
   final GlobalKey<FormState> _formKey = GlobalKey();
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,12 +32,13 @@ class _SignInPageState extends State<SignInPage> {
       body: Form(
         key: _formKey,
         child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: EdgeInsets.symmetric(horizontal: defaultMargin),
           children: [
             _headerSection(),
             _formSection(),
             _buttonSubmit(),
-            _tachButton()
+            _tachButton(),
           ],
         ),
       ),
@@ -52,7 +60,7 @@ class _SignInPageState extends State<SignInPage> {
             'Explore financials products and rewards',
             style: greyTextStyle.copyWith(
               fontSize: 14,
-              color: kGreyColor.withOpacity(.9),
+              color: kGreyColor.withValues(alpha: .9),
             ),
           ),
         ],
@@ -71,8 +79,9 @@ class _SignInPageState extends State<SignInPage> {
             title: 'email',
             isNumberOnly: false,
             hintText: 'Ex: johndoe@gmail.com',
+            keyboardType: TextInputType.emailAddress,
             validateFunc: (value) {
-              if (value == null || value.isEmpty) {
+              if (value == null || value.trim().isEmpty) {
                 return "email must not be empty";
               }
               return null;
@@ -102,22 +111,25 @@ class _SignInPageState extends State<SignInPage> {
         if (state is AuthLoginSuccess) {
           context.read<PageCubit>().setPage(0);
           Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
+        } else if (state is AuthFailed) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.error)));
         }
       },
       builder: (context, state) {
         if (state is AuthLoading) {
           return const SizedBox(
             height: 110,
-            child: Center(
-              child: CircularProgressIndicator(),
-            ),
+            child: Center(child: CircularProgressIndicator.adaptive()),
           );
         }
         return GestureDetector(
           onTap: () {
-            if (_formKey.currentState!.validate()) {
+            FocusScope.of(context).unfocus();
+            if (_formKey.currentState?.validate() ?? false) {
               context.read<AuthCubit>().signIn({
-                "email": emailController.text,
+                "email": emailController.text.trim(),
                 "password": passwordController.text,
               });
             }
@@ -136,7 +148,10 @@ class _SignInPageState extends State<SignInPage> {
             child: Text(
               "Sign In",
               style: whiteTextStyle.copyWith(
-                  fontSize: 14, fontWeight: bold, letterSpacing: 1),
+                fontSize: 14,
+                fontWeight: bold,
+                letterSpacing: 1,
+              ),
             ),
           ),
         );
@@ -157,16 +172,19 @@ class _SignInPageState extends State<SignInPage> {
         alignment: Alignment.center,
         margin: const EdgeInsets.only(bottom: 30),
         child: Text.rich(
-          TextSpan(text: "Have not account?", children: [
-            TextSpan(
-              text: "Sign Up",
-              style: blackTextStyle.copyWith(
-                fontSize: 14,
-                fontWeight: bold,
-                color: kPrimaryV2Color,
+          TextSpan(
+            text: "Have not account? ",
+            children: [
+              TextSpan(
+                text: "Sign Up",
+                style: blackTextStyle.copyWith(
+                  fontSize: 14,
+                  fontWeight: bold,
+                  color: kPrimaryV2Color,
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
           style: blackTextStyle.copyWith(fontSize: 14),
         ),
       ),

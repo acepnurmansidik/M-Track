@@ -1,3 +1,5 @@
+import 'package:tracking/utils/http_helper.dart';
+
 class TransactionDaum {
   String sId;
   bool isPaid;
@@ -25,16 +27,16 @@ class TransactionDaum {
 
   factory TransactionDaum.fromJson(Map<String, dynamic> json) {
     return TransactionDaum(
-      sId: json['_id'],
-      transactionCode: json['transaction_code'],
-      totalAmount: json['total_amount'],
-      isPaid: json['is_paid'],
-      note: json['note'],
-      categoryName: json['category_name'],
-      typeName: json['type_name'],
-      createdAt: json['createdAt'],
-      date: json['date'],
-      month: json['month'],
+      sId: parseString(json['_id']),
+      transactionCode: parseString(json['transaction_code']),
+      totalAmount: parseInt(json['total_amount']),
+      isPaid: parseBool(json['is_paid']),
+      note: parseString(json['note']),
+      categoryName: parseString(json['category_name']),
+      typeName: parseString(json['type_name']),
+      createdAt: parseString(json['createdAt']),
+      date: parseString(json['date']),
+      month: parseInt(json['month']),
     );
   }
 }
@@ -70,11 +72,11 @@ class TransactionModelProps {
 
   factory TransactionModelProps.fromJson(Map<String, dynamic> json) {
     return TransactionModelProps(
-      success: json["success"],
-      message: json["message"],
-      data: (json["data"] as List<dynamic>)
-          .map((item) => TransactionDaum.fromJson(item))
-          .toList(),
+      success: parseBool(json["success"]),
+      message: parseString(json["message"]),
+      data: parseList(
+        json["data"],
+      ).map((item) => TransactionDaum.fromJson(parseMap(item))).toList(),
     );
   }
 }
@@ -92,11 +94,11 @@ class TransactionPeriodeModelProps {
 
   factory TransactionPeriodeModelProps.fromJson(Map<String, dynamic> json) {
     return TransactionPeriodeModelProps(
-      success: json["success"],
-      message: json["message"],
-      data: (json["data"] as List<dynamic>)
-          .map((item) => PeriodeProp.fromJson(item))
-          .toList(),
+      success: parseBool(json["success"]),
+      message: parseString(json["message"]),
+      data: parseList(
+        json["data"],
+      ).map((item) => PeriodeProp.fromJson(parseMap(item))).toList(),
     );
   }
 }
@@ -118,13 +120,13 @@ class PeriodeProp {
 
   factory PeriodeProp.fromJson(Map<String, dynamic> json) {
     return PeriodeProp(
-      periode: json["periode"],
-      income: json["income"],
-      expense: json["expense"],
-      totalCategory: json["total_category"],
-      listData: (json["list_data"] as List<dynamic>)
-          .map((item) => TransactionDaum.fromJson(item))
-          .toList(),
+      periode: parseString(json["periode"]),
+      income: parseInt(json["income"]),
+      expense: parseInt(json["expense"]),
+      totalCategory: parseInt(json["total_category"]),
+      listData: parseList(
+        json["list_data"],
+      ).map((item) => TransactionDaum.fromJson(parseMap(item))).toList(),
     );
   }
 }

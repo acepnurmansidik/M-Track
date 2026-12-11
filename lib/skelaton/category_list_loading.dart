@@ -1,11 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:tracking/theme.dart';
 
 class CategoryListLoading extends StatefulWidget {
-  const CategoryListLoading({
-    super.key,
-  });
+  const CategoryListLoading({super.key});
 
   @override
   State<CategoryListLoading> createState() => _CategoryListLoadingState();
@@ -34,10 +32,7 @@ class _CategoryListLoadingState extends State<CategoryListLoading> {
                 color: kWhiteColor,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: const SizedBox(
-                height: 30,
-                width: 30,
-              ),
+              child: const SizedBox(height: 30, width: 30),
             ),
           ),
           Expanded(

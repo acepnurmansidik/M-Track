@@ -8,22 +8,29 @@ part 'wallet_state.dart';
 class WalletCubit extends Cubit<WalletState> {
   WalletCubit() : super(WalletInitial());
 
-  void fetchUserWallet() async {
+  Future<void> fetchUserWallet() async {
     try {
       emit(WalletLoading());
       final result = await WalletService().getAllWalletUser();
+      if (isClosed) return;
+
+      if (result.data.isEmpty) {
+        emit(const WalletFailed('Wallet belum tersedia'));
+        return;
+      }
 
       // sementara disimpan di state, nextnya disimpan di localstorage
-      final walletIdSelected = result.data[0].id;
+      final walletSelected = result.data.first;
 
-      emit(WalletSuccess(
-        walletSelected: result.data
-            .where((everyItem) => everyItem.id == walletIdSelected)
-            .toList()[0],
-        userWallets: result.data,
-        walleIdSelected: walletIdSelected,
-      ));
+      emit(
+        WalletSuccess(
+          walletSelected: walletSelected,
+          userWallets: result.data,
+          walleIdSelected: walletSelected.id,
+        ),
+      );
     } catch (e) {
+      if (isClosed) return;
       emit(WalletFailed(e.toString()));
     }
   }

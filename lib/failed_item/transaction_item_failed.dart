@@ -1,12 +1,10 @@
-// ignore_for_file: must_be_immutable
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/theme.dart';
 import 'package:tracking/utils/others.dart';
 
 class TransactionItemFailed extends StatelessWidget {
-  bool isIncome;
-  TransactionItemFailed({super.key, required this.isIncome});
+  final bool isIncome;
+  const TransactionItemFailed({super.key, required this.isIncome});
 
   @override
   Widget build(BuildContext context) {
@@ -31,14 +29,13 @@ class TransactionItemFailed extends StatelessWidget {
                     width: 30,
                     decoration: BoxDecoration(
                       image: DecorationImage(
-                          image: const AssetImage(
-                            'assets/reload.png',
-                          ),
-                          colorFilter: ColorFilter.mode(
-                            kPrimaryV2Color, // Warna biru yang diinginkan
-                            BlendMode
-                                .srcATop, // Mode blending yang tepat untuk tint
-                          )),
+                        image: const AssetImage('assets/reload.png'),
+                        colorFilter: ColorFilter.mode(
+                          kPrimaryV2Color, // Warna biru yang diinginkan
+                          BlendMode
+                              .srcATop, // Mode blending yang tepat untuk tint
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -78,7 +75,7 @@ class TransactionItemFailed extends StatelessWidget {
                       ),
                     ],
                   ),
-                )
+                ),
               ],
             ),
           ],

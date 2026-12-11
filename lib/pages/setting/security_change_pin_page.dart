@@ -1,6 +1,4 @@
-// ignore_for_file: prefer_interpolation_to_compose_strings, prefer_is_empty
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/theme.dart';
 import 'package:tracking/utils/others.dart';
 
@@ -12,7 +10,14 @@ class SecurityChangePinPage extends StatefulWidget {
 }
 
 class _SecurityChangePinPageState extends State<SecurityChangePinPage> {
-  TextEditingController pinController = TextEditingController(text: "");
+  final TextEditingController pinController = TextEditingController();
+
+  @override
+  void dispose() {
+    pinController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -21,12 +26,7 @@ class _SecurityChangePinPageState extends State<SecurityChangePinPage> {
       body: SizedBox(
         height: MediaQuery.of(context).size.height,
         width: MediaQuery.of(context).size.width,
-        child: Column(
-          children: [
-            _pinOutputSection(),
-            _pinInputSection(),
-          ],
-        ),
+        child: Column(children: [_pinOutputSection(), _pinInputSection()]),
       ),
     );
   }
@@ -40,13 +40,11 @@ class _SecurityChangePinPageState extends State<SecurityChangePinPage> {
       title: Row(
         children: [
           GestureDetector(
-            onTap: () => Navigator.pop(context),
+            onTap: () => Navigator.maybePop(context),
             child: Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.chevron_left, color: Colors.black),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+              child: Icon(Icons.adaptive.arrow_back, color: Colors.black),
             ),
           ),
           Expanded(
@@ -63,7 +61,7 @@ class _SecurityChangePinPageState extends State<SecurityChangePinPage> {
   }
 
   Widget _pinOutputSection() {
-    Widget pinItem({index, EdgeInsets margin = EdgeInsets.zero}) {
+    Widget pinItem({required int index, EdgeInsets margin = EdgeInsets.zero}) {
       return Container(
         height: 18,
         width: 18,
@@ -72,8 +70,8 @@ class _SecurityChangePinPageState extends State<SecurityChangePinPage> {
           color: pinController.text.length >= 7
               ? Colors.red[500]
               : pinController.text.length >= index
-                  ? kPrimaryV2Color
-                  : kGreyColor.withOpacity(.2),
+              ? kPrimaryV2Color
+              : kGreyColor.withValues(alpha: .2),
           shape: BoxShape.circle,
         ),
       );
@@ -114,7 +112,7 @@ class _SecurityChangePinPageState extends State<SecurityChangePinPage> {
               fontWeight: semibold,
               color: kPrimaryV2Color,
             ),
-          )
+          ),
         ],
       ),
     );
@@ -134,12 +132,12 @@ class _SecurityChangePinPageState extends State<SecurityChangePinPage> {
         physics: const NeverScrollableScrollPhysics(),
         shrinkWrap: true,
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: crossAxisCount,
-            mainAxisSpacing: 1,
-            crossAxisSpacing: 1,
-            childAspectRatio:
-                (MediaQuery.of(context).size.width / crossAxisCount) /
-                    itemHeight),
+          crossAxisCount: crossAxisCount,
+          mainAxisSpacing: 1,
+          crossAxisSpacing: 1,
+          childAspectRatio:
+              (MediaQuery.of(context).size.width / crossAxisCount) / itemHeight,
+        ),
         itemCount: totalItems,
         itemBuilder: (context, index) {
           return InkWell(
@@ -154,8 +152,10 @@ class _SecurityChangePinPageState extends State<SecurityChangePinPage> {
                 if (index == 11) {
                   if (pinController.text.isNotEmpty) {
                     // Hapus karakter terakhir
-                    pinController.text = pinController.text
-                        .substring(0, pinController.text.length - 1);
+                    pinController.text = pinController.text.substring(
+                      0,
+                      pinController.text.length - 1,
+                    );
                   }
 
                   // Jika panjang lebih dari 6, ambil hanya 5 karakter pertama
@@ -170,8 +170,9 @@ class _SecurityChangePinPageState extends State<SecurityChangePinPage> {
                   return;
                 }
 
-                pinController.text = pinController.text +
-                    (index == 10 ? "0" : (index + 1).toString());
+                pinController.text += (index == 10
+                    ? "0"
+                    : (index + 1).toString());
               });
             },
             child: index == 9
@@ -185,27 +186,27 @@ class _SecurityChangePinPageState extends State<SecurityChangePinPage> {
                     ),
                   )
                 : index == 11
-                    ? SizedBox(
-                        child: Center(
-                          child: Icon(
-                            Icons.backspace_outlined,
-                            color: kPrimaryV2Color,
-                            size: 35,
-                          ),
-                        ),
-                      )
-                    : SizedBox(
-                        child: Center(
-                          child: Text(
-                            '${index == 10 ? "0" : index + 1}',
-                            style: blackTextStyle.copyWith(
-                              fontSize: 24,
-                              fontWeight: bold,
-                              color: kBlackColor,
-                            ),
-                          ),
+                ? SizedBox(
+                    child: Center(
+                      child: Icon(
+                        Icons.backspace_outlined,
+                        color: kPrimaryV2Color,
+                        size: 35,
+                      ),
+                    ),
+                  )
+                : SizedBox(
+                    child: Center(
+                      child: Text(
+                        '${index == 10 ? "0" : index + 1}',
+                        style: blackTextStyle.copyWith(
+                          fontSize: 24,
+                          fontWeight: bold,
+                          color: kBlackColor,
                         ),
                       ),
+                    ),
+                  ),
           );
         },
       ),

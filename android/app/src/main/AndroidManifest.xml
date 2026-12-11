@@ -1,8 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Wajib untuk build release: tanpa ini semua request API gagal
+         (di debug hanya tersedia lewat src/debug/AndroidManifest.xml). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Android 13+ memerlukan izin runtime untuk menampilkan notifikasi FCM. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
     <application
         android:label="Cashy Tracking"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="${usesCleartextTraffic}"
         android:enableOnBackInvokedCallback="true">
         <activity
             android:name=".MainActivity"

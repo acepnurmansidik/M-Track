@@ -1,3 +1,5 @@
+import 'package:tracking/utils/http_helper.dart';
+
 class ChartCategoriesPeriodeProps {
   bool success;
   String message;
@@ -11,10 +13,10 @@ class ChartCategoriesPeriodeProps {
 
   factory ChartCategoriesPeriodeProps.fromJson(Map<String, dynamic> json) {
     return ChartCategoriesPeriodeProps(
-      success: json["success"],
-      message: json["message"],
-      data: (json["data"] as List<dynamic>)
-          .map((item) => ChartCategoriesPeriodeDaum.fromJson(item))
+      success: parseBool(json["success"]),
+      message: parseString(json["message"]),
+      data: parseList(json["data"])
+          .map((item) => ChartCategoriesPeriodeDaum.fromJson(parseMap(item)))
           .toList(),
     );
   }
@@ -47,16 +49,16 @@ class ChartCategoriesPeriodeDaum {
 
   factory ChartCategoriesPeriodeDaum.fromJson(Map<String, dynamic> json) {
     return ChartCategoriesPeriodeDaum(
-      periode: json["periode"],
-      totalEntertaiment: json["total_entertaiment"],
-      totalFoodDrink: json["total_food&drink"],
-      totalFreelance: json["total_freelance"],
-      totalSalaryMonthly: json["total_salarymonthly"],
-      totalOther: json["total_other"],
-      totalInvestment: json["total_investment"],
-      totalTransportation: json["total_transportation"],
-      totalBonuses: json["total_bonuses"],
-      totalShopping: json["total_shopping"],
+      periode: parseString(json["periode"]),
+      totalEntertaiment: parseInt(json["total_entertaiment"]),
+      totalFoodDrink: parseInt(json["total_food&drink"]),
+      totalFreelance: parseInt(json["total_freelance"]),
+      totalSalaryMonthly: parseInt(json["total_salarymonthly"]),
+      totalOther: parseInt(json["total_other"]),
+      totalInvestment: parseInt(json["total_investment"]),
+      totalTransportation: parseInt(json["total_transportation"]),
+      totalBonuses: parseInt(json["total_bonuses"]),
+      totalShopping: parseInt(json["total_shopping"]),
     );
   }
 }

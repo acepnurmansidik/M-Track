@@ -1,3 +1,5 @@
+import 'package:tracking/utils/http_helper.dart';
+
 class WalletModelProps {
   bool success;
   String message;
@@ -11,11 +13,11 @@ class WalletModelProps {
 
   factory WalletModelProps.fromJson(Map<String, dynamic> json) {
     return WalletModelProps(
-      success: json["success"],
-      message: json["message"],
-      data: (json["data"] as List<dynamic>)
-          .map((item) => WalletDaum.fromJson(item))
-          .toList(),
+      success: parseBool(json["success"]),
+      message: parseString(json["message"]),
+      data: parseList(
+        json["data"],
+      ).map((item) => WalletDaum.fromJson(parseMap(item))).toList(),
     );
   }
 }
@@ -45,15 +47,15 @@ class WalletDaum {
 
   factory WalletDaum.fromJson(Map<String, dynamic> json) {
     return WalletDaum(
-      id: json['_id'],
-      vaNumber: json['va_number'],
-      number: json['number'],
-      exp: json['exp'],
-      styleCard: json['style_card'],
-      walletName: json['wallet_name'],
-      amount: json['amount'],
-      ownerName: json['owner_name'],
-      currencyId: CurrencyId.fromJson(json['currency_id']),
+      id: parseString(json['_id']),
+      vaNumber: parseString(json['va_number']),
+      number: parseString(json['number']),
+      exp: parseString(json['exp']),
+      styleCard: parseString(json['style_card']),
+      walletName: parseString(json['wallet_name']),
+      amount: parseInt(json['amount']),
+      ownerName: parseString(json['owner_name']),
+      currencyId: CurrencyId.fromJson(parseMap(json['currency_id'])),
     );
   }
 }
@@ -67,9 +69,9 @@ class CurrencyId {
 
   factory CurrencyId.fromJson(Map<String, dynamic> json) {
     return CurrencyId(
-      id: json['_id'],
-      value: json['value'],
-      description: json['description'],
+      id: json['_id']?.toString(),
+      value: json['value']?.toString(),
+      description: json['description']?.toString(),
     );
   }
 }

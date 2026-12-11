@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
 import 'package:tracking/cubit/page_cubit.dart';
@@ -35,13 +35,13 @@ class SuccessPage extends StatelessWidget {
                     fontWeight: semibold,
                   ),
                 ),
-                const SizedBox(
-                  height: 6,
-                ),
+                const SizedBox(height: 6),
                 Text(
                   "Come on, record your money savings",
-                  style:
-                      blackTextStyle.copyWith(fontSize: 16, fontWeight: light),
+                  style: blackTextStyle.copyWith(
+                    fontSize: 16,
+                    fontWeight: light,
+                  ),
                 ),
                 CustomButton(
                   title: 'Back to menu',
@@ -55,7 +55,7 @@ class SuccessPage extends StatelessWidget {
                       (route) => false,
                     );
                   },
-                )
+                ),
               ],
             ),
             Align(
@@ -65,7 +65,7 @@ class SuccessPage extends StatelessWidget {
                 repeat: false,
                 width: MediaQuery.of(context).size.width,
               ),
-            )
+            ),
           ],
         ),
       ),

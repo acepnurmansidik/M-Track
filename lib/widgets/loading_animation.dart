@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tracking/theme.dart';
 
 class LoadingAnimation extends StatefulWidget {
@@ -25,32 +25,30 @@ class _LoadingAnimationState extends State<LoadingAnimation>
       duration: const Duration(seconds: 1),
     );
 
-    _sizeAnimation = Tween<double>(begin: 20.0, end: 30.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.linear,
-      ),
-    );
+    _sizeAnimation = Tween<double>(
+      begin: 20.0,
+      end: 30.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.linear));
 
-    _colorAnimation = ColorTween(begin: Colors.blue, end: Colors.red).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeInOut,
-      ),
-    );
+    _colorAnimation = ColorTween(
+      begin: Colors.blue,
+      end: Colors.red,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
     _alignmentLeftAnimation =
-        AlignmentTween(begin: Alignment.centerLeft, end: Alignment.centerRight)
-            .animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.fastOutSlowIn,
-    ));
+        AlignmentTween(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ).animate(
+          CurvedAnimation(parent: _controller, curve: Curves.fastOutSlowIn),
+        );
     _alignmentRightAnimation =
-        AlignmentTween(begin: Alignment.centerRight, end: Alignment.centerLeft)
-            .animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.fastOutSlowIn,
-    ));
+        AlignmentTween(
+          begin: Alignment.centerRight,
+          end: Alignment.centerLeft,
+        ).animate(
+          CurvedAnimation(parent: _controller, curve: Curves.fastOutSlowIn),
+        );
 
     _controller.repeat(reverse: true);
   }
@@ -162,7 +160,7 @@ class _LoadingAnimationState extends State<LoadingAnimation>
           Text(
             "Pembayaran sedang diproses...",
             style: blackTextStyle.copyWith(fontSize: 14),
-          )
+          ),
         ],
       ),
     );

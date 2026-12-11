@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tracking/pages/dashboard/cubit/transaction_cubit.dart';
 import 'package:tracking/pages/dashboard/cubit/wallet_cubit.dart';
@@ -24,11 +24,7 @@ class _WalletBalanceDetailsState extends State<WalletBalanceDetails> {
       appBar: _buildAppBar(),
       body: Stack(
         children: [
-          ListView(
-            children: [
-              _balanceInfoSection(),
-            ],
-          ),
+          ListView(children: [_balanceInfoSection()]),
           _detailMonthlyTransaction(),
         ],
       ),
@@ -44,13 +40,11 @@ class _WalletBalanceDetailsState extends State<WalletBalanceDetails> {
       title: Row(
         children: [
           GestureDetector(
-            onTap: () => Navigator.pop(context),
+            onTap: () => Navigator.maybePop(context),
             child: Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.arrow_back, color: Colors.white),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+              child: Icon(Icons.adaptive.arrow_back, color: Colors.white),
             ),
           ),
         ],
@@ -74,9 +68,7 @@ class _WalletBalanceDetailsState extends State<WalletBalanceDetails> {
     return Container(
       alignment: Alignment.topCenter,
       height: 400,
-      decoration: BoxDecoration(
-        color: kPrimaryV2Color,
-      ),
+      decoration: BoxDecoration(color: kPrimaryV2Color),
       child: Stack(
         alignment: Alignment.topCenter,
         children: [
@@ -85,7 +77,7 @@ class _WalletBalanceDetailsState extends State<WalletBalanceDetails> {
             decoration: BoxDecoration(
               image: DecorationImage(
                 colorFilter: ColorFilter.mode(
-                  kWhiteColor.withOpacity(.2),
+                  kWhiteColor.withValues(alpha: .2),
                   BlendMode.srcIn,
                 ),
                 image: const AssetImage('assets/wave1.png'),
@@ -171,12 +163,21 @@ class _WalletBalanceDetailsState extends State<WalletBalanceDetails> {
                   padding: EdgeInsets.only(top: defaultMargin),
                   decoration: BoxDecoration(color: kWhiteColor),
                   child: Center(
-                    child: CircularProgressIndicator(color: kPrimaryV2Color),
+                    child: CircularProgressIndicator.adaptive(
+                      valueColor: AlwaysStoppedAnimation(kPrimaryV2Color),
+                    ),
                   ),
                 );
-              } else if (state is TransactionSuccess) {
-                final reversedData =
-                    state.transactionPeriode.data.reversed.toList();
+              } else if (state is TransactionSuccess &&
+                  state.transactionPeriode.data.isNotEmpty) {
+                // Jaga index tetap valid ketika jumlah periode berubah
+                // setelah refresh data (mencegah RangeError).
+                final selected = selectedIndex.clamp(
+                  0,
+                  state.transactionPeriode.data.length - 1,
+                );
+                final reversedData = state.transactionPeriode.data.reversed
+                    .toList();
                 return Container(
                   padding: EdgeInsets.only(top: defaultMargin),
                   decoration: BoxDecoration(color: kWhiteColor),
@@ -192,11 +193,16 @@ class _WalletBalanceDetailsState extends State<WalletBalanceDetails> {
                         ),
                         child: ListView.builder(
                           controller: scrollController,
-                          itemCount: state.transactionPeriode
-                              .data[selectedIndex].listData.length,
+                          itemCount: state
+                              .transactionPeriode
+                              .data[selected]
+                              .listData
+                              .length,
                           itemBuilder: (context, index) {
-                            final everyItem = state.transactionPeriode
-                                .data[selectedIndex].listData[index];
+                            final everyItem = state
+                                .transactionPeriode
+                                .data[selected]
+                                .listData[index];
 
                             return TransactionItem(
                               sId: everyItem.sId,
@@ -228,22 +234,22 @@ class _WalletBalanceDetailsState extends State<WalletBalanceDetails> {
                           ),
                           Container(
                             alignment: Alignment.centerRight,
-                            width: MediaQuery.of(context).size.width,
+                            width: MediaQuery.sizeOf(context).width,
                             child: SingleChildScrollView(
                               reverse: true,
                               scrollDirection: Axis.horizontal,
                               child: Row(
-                                children:
-                                    reversedData.asMap().entries.map((entry) {
+                                children: reversedData.asMap().entries.map((
+                                  entry,
+                                ) {
                                   final idx = entry.key;
                                   final periode = entry.value.periode;
                                   // Karena data dibalik, indeks asli = originalLength - 1 - idx
                                   final originalIndex =
                                       state.transactionPeriode.data.length -
-                                          1 -
-                                          idx;
-                                  final isSelected =
-                                      selectedIndex == originalIndex;
+                                      1 -
+                                      idx;
+                                  final isSelected = selected == originalIndex;
 
                                   return GestureDetector(
                                     onTap: () {
@@ -252,8 +258,9 @@ class _WalletBalanceDetailsState extends State<WalletBalanceDetails> {
                                       });
                                     },
                                     child: AnimatedContainer(
-                                      duration:
-                                          const Duration(milliseconds: 300),
+                                      duration: const Duration(
+                                        milliseconds: 300,
+                                      ),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 15,
                                         vertical: 15,
@@ -271,8 +278,9 @@ class _WalletBalanceDetailsState extends State<WalletBalanceDetails> {
                                       child: Text(
                                         periode,
                                         style: blackTextStyle.copyWith(
-                                          fontWeight:
-                                              isSelected ? semibold : light,
+                                          fontWeight: isSelected
+                                              ? semibold
+                                              : light,
                                           color: isSelected
                                               ? kPrimaryV2Color
                                               : kGreyColor,
@@ -312,8 +320,9 @@ class _WalletBalanceDetailsState extends State<WalletBalanceDetails> {
                           margin: const EdgeInsets.only(bottom: 15),
                           decoration: BoxDecoration(
                             color: kDoveGreyColor,
-                            borderRadius:
-                                const BorderRadius.all(Radius.circular(18)),
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(18),
+                            ),
                           ),
                         ),
                         Container(
@@ -326,18 +335,23 @@ class _WalletBalanceDetailsState extends State<WalletBalanceDetails> {
                               children: [
                                 Container(
                                   padding: EdgeInsets.symmetric(
-                                      horizontal: defaultMargin, vertical: 15),
+                                    horizontal: defaultMargin,
+                                    vertical: 15,
+                                  ),
                                   decoration: BoxDecoration(
                                     border: Border(
                                       bottom: BorderSide(
-                                          color: kPrimaryV2Color, width: 2),
+                                        color: kPrimaryV2Color,
+                                        width: 2,
+                                      ),
                                     ),
                                   ),
                                   child: Text(
                                     'July 2025',
                                     style: blackTextStyle.copyWith(
-                                        fontWeight: semibold,
-                                        color: kPrimaryV2Color),
+                                      fontWeight: semibold,
+                                      color: kPrimaryV2Color,
+                                    ),
                                   ),
                                 ),
                               ],

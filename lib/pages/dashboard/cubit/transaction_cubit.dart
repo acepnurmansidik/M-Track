@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:tracking/models/categories_model.dart';
@@ -9,42 +11,69 @@ part 'transaction_state.dart';
 class TransactionCubit extends Cubit<TransactionState> {
   TransactionCubit() : super(TransactionInitial());
 
-  void fetchInitiate() async {
+  Future<void> fetchInitiate() async {
     try {
       emit(TransactionLoading());
-      final transactionPeriode =
-          await TransactionService().getPeriodeTransaction();
-      final categoryTransaction = await TransactionService().getCategories();
-      final listItemTransaction =
-          await TransactionService().getTransactionList();
+      final service = TransactionService();
 
-      emit(TransactionSuccess(
-        categoryTransaction: categoryTransaction,
-        listItemTransaction: listItemTransaction,
-        transactionPeriode: transactionPeriode,
-      ));
+      // Ketiga request independen, jalankan paralel agar lebih cepat.
+      final (
+        transactionPeriode,
+        categoryTransaction,
+        listItemTransaction,
+      ) = await (
+        service.getPeriodeTransaction(),
+        service.getCategories(),
+        service.getTransactionList(),
+      ).wait;
+
+      if (isClosed) return;
+      emit(
+        TransactionSuccess(
+          categoryTransaction: categoryTransaction,
+          listItemTransaction: listItemTransaction,
+          transactionPeriode: transactionPeriode,
+        ),
+      );
     } catch (e) {
-      emit(TransactionFailed(e.toString()));
+      if (isClosed) return;
+      emit(TransactionFailed(_errorMessage(e)));
     }
   }
 
-  void createTransaction(body) async {
+  Future<void> createTransaction(Map<String, String> body) async {
     try {
       emit(TransactionLoading());
       await TransactionService().postTransaction(body);
+      if (isClosed) return;
       emit(TransactionActionSuccess());
     } catch (e) {
-      emit(TransactionFailed(e.toString()));
+      if (isClosed) return;
+      emit(TransactionFailed(_errorMessage(e)));
     }
   }
 
-  void updateTransaction(id, body) async {
+  Future<void> updateTransaction(String id, Map<String, String> body) async {
     try {
       emit(TransactionLoading());
       await TransactionService().putTransaction(id, body);
+      if (isClosed) return;
       emit(TransactionActionSuccess());
     } catch (e) {
-      emit(TransactionFailed(e.toString()));
+      if (isClosed) return;
+      emit(TransactionFailed(_errorMessage(e)));
     }
+  }
+
+  /// `ParallelWaitError` membungkus error asli, ambil pesan yang relevan.
+  String _errorMessage(Object e) {
+    if (e is ParallelWaitError) {
+      final errors = e.errors;
+      if (errors is (AsyncError?, AsyncError?, AsyncError?)) {
+        final first = errors.$1 ?? errors.$2 ?? errors.$3;
+        if (first != null) return first.error.toString();
+      }
+    }
+    return e.toString();
   }
 }

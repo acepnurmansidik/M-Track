@@ -1,6 +1,4 @@
-// ignore_for_file: unnecessary_cast, no_leading_underscores_for_local_identifiers, unused_element
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tracking/cubit/user/user_cubit.dart';
 import 'package:tracking/failed_item/balance_info_failed.dart';
@@ -32,17 +30,20 @@ class _HomePageState extends State<HomePage> {
   double scrollOffset = 0.0; // Menyimpan offset scroll
   String selectedMenu = "All";
 
-  ScrollController controllerTransactionList =
+  final ScrollController controllerTransactionList =
       ScrollController(); // Controller untuk filter section
-  ScrollController controllerMain = ScrollController();
-  ScrollController controllerFilterCategory = ScrollController();
+  final ScrollController controllerMain = ScrollController();
+  final ScrollController controllerFilterCategory = ScrollController();
 
   @override
-  void initState() {
-    super.initState();
+  void dispose() {
+    controllerTransactionList.dispose();
+    controllerMain.dispose();
+    controllerFilterCategory.dispose();
+    super.dispose();
   }
 
-  void handleChange(menu) {
+  void handleChange(String menu) {
     setState(() {
       selectedMenu = menu;
     });
@@ -52,13 +53,17 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return NotificationListener<ScrollNotification>(
       onNotification: (ScrollNotification scrollInfo) {
-        setState(() {
-          // Mendapatkan label dari GlobalKey
-          if (scrollInfo.metrics.axis.name != "horizontal") {
-            scrollOffset = scrollInfo.metrics.pixels; // Update scroll offset
-          }
-        });
-        return true;
+        // Hanya scroll vertikal utama yang memengaruhi header. Rebuild hanya
+        // jika nilai yang dipakai (0..100) benar-benar berubah, agar tidak
+        // setState di setiap frame scroll (penyebab lag/jank).
+        if (scrollInfo.depth != 0 || scrollInfo.metrics.axis != Axis.vertical) {
+          return false;
+        }
+        final newOffset = scrollInfo.metrics.pixels.clamp(0.0, 100.0);
+        if (newOffset != scrollOffset) {
+          setState(() => scrollOffset = newOffset);
+        }
+        return false;
       },
       child: _buildContent(),
     );
@@ -73,7 +78,7 @@ class _HomePageState extends State<HomePage> {
         // NOTES: FILTER CATEGORY
         _categoriesFilterSection(),
         // NOTES: CATEGORY
-        _categoriesItemSection()
+        _categoriesItemSection(),
       ],
     );
   }
@@ -83,8 +88,12 @@ class _HomePageState extends State<HomePage> {
     const collapsedHeight = 140.0;
     const expandedHeight = 210.0;
 
-    Widget headerItem(String title, IconData icon, VoidCallback onTap,
-        {bool isCollapse = false}) {
+    Widget headerItem(
+      String title,
+      IconData icon,
+      VoidCallback onTap, {
+      bool isCollapse = false,
+    }) {
       return InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(100),
@@ -130,12 +139,16 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   Row(
                     children: [
-                      Text('Your balance',
-                          style: greyTextStyle.copyWith(fontSize: 15)),
+                      Text(
+                        'Your balance',
+                        style: greyTextStyle.copyWith(fontSize: 15),
+                      ),
                       const SizedBox(width: 10),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 1),
+                          horizontal: 10,
+                          vertical: 1,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.green[50],
                           borderRadius: BorderRadius.circular(10),
@@ -143,18 +156,24 @@ class _HomePageState extends State<HomePage> {
                         child: Text(
                           state.walletSelected.walletName,
                           style: greyTextStyle.copyWith(
-                              fontSize: 10, color: kGreenColor),
+                            fontSize: 10,
+                            color: kGreenColor,
+                          ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    formatCurrency(state.walletSelected.amount),
-                    overflow: TextOverflow.ellipsis,
-                    style: blackTextStyle.copyWith(
-                      fontSize: isCollapse ? 38 : 40,
-                      fontWeight: semibold,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      formatCurrency(state.walletSelected.amount),
+                      maxLines: 1,
+                      style: blackTextStyle.copyWith(
+                        fontSize: isCollapse ? 38 : 40,
+                        fontWeight: semibold,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -171,7 +190,7 @@ class _HomePageState extends State<HomePage> {
                         CircleAvatar(
                           radius: 18,
                           backgroundColor: kThirdColor,
-                          child: Icon(Icons.more_horiz, color: kBlackColor),
+                          child: Icon(Icons.adaptive.more, color: kBlackColor),
                         ),
                     ],
                   ),
@@ -201,7 +220,7 @@ class _HomePageState extends State<HomePage> {
                       style: greyTextStyle.copyWith(
                         fontSize: 16,
                         fontWeight: semibold,
-                        color: kPrimaryV2Color.withOpacity(.9),
+                        color: kPrimaryV2Color.withValues(alpha: .9),
                       ),
                     ),
                   );
@@ -222,21 +241,13 @@ class _HomePageState extends State<HomePage> {
       surfaceTintColor: kBaseColors,
       pinned: true,
       flexibleSpace: FlexibleSpaceBar(
-        background: Column(
-          children: [
-            titleSection(),
-            balanceInfoSection(),
-          ],
-        ),
+        background: Column(children: [titleSection(), balanceInfoSection()]),
         collapseMode: CollapseMode.parallax,
         centerTitle: true,
         title: Opacity(
           opacity: (scrollOffset / 100).clamp(0.0, 1.0),
           child: Transform.translate(
-            offset: Offset(
-              0,
-              100 * (1 - (scrollOffset / 100).clamp(0.0, 1)),
-            ),
+            offset: Offset(0, 100 * (1 - (scrollOffset / 100).clamp(0.0, 1))),
             child: balanceInfoSection(isCollapse: true),
           ),
         ),
@@ -271,31 +282,30 @@ class _HomePageState extends State<HomePage> {
     }
 
     return SliverList(
-      delegate: SliverChildListDelegate(
-        [
-          _transactionHistorySection(),
-          Padding(
-            padding:
-                EdgeInsets.symmetric(horizontal: defaultMargin, vertical: 10),
-            child:
-                Text('Category', style: greyTextStyle.copyWith(fontSize: 16)),
+      delegate: SliverChildListDelegate([
+        _transactionHistorySection(),
+        Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: defaultMargin,
+            vertical: 10,
           ),
-          Container(
-            margin: const EdgeInsets.only(bottom: 20),
-            child: SingleChildScrollView(
-              controller: controllerFilterCategory,
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  categoryItem('All', 20),
-                  categoryItem('Expense', 0),
-                  categoryItem('Income', 0),
-                ],
-              ),
+          child: Text('Category', style: greyTextStyle.copyWith(fontSize: 16)),
+        ),
+        Container(
+          margin: const EdgeInsets.only(bottom: 20),
+          child: SingleChildScrollView(
+            controller: controllerFilterCategory,
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                categoryItem('All', 20),
+                categoryItem('Expense', 0),
+                categoryItem('Income', 0),
+              ],
             ),
           ),
-        ],
-      ),
+        ),
+      ]),
     );
   }
 
@@ -316,8 +326,10 @@ class _HomePageState extends State<HomePage> {
                 Text('Transactions', style: greyTextStyle),
                 TextButton(
                   onPressed: () {},
-                  child:
-                      Text('See All', style: TextStyle(color: kPrimaryV2Color)),
+                  child: Text(
+                    'See All',
+                    style: TextStyle(color: kPrimaryV2Color),
+                  ),
                 ),
               ],
             ),
@@ -330,7 +342,7 @@ class _HomePageState extends State<HomePage> {
                   return const Column(
                     children: [
                       TransactionSquareLoading(),
-                      TransactionSquareLoading()
+                      TransactionSquareLoading(),
                     ],
                   );
                 } else if (state is TransactionSuccess) {
@@ -346,8 +358,10 @@ class _HomePageState extends State<HomePage> {
                             ),
                           ),
                         ),
-                        Text("Aww... there's no transaction",
-                            style: blackTextStyle.copyWith(fontWeight: medium)),
+                        Text(
+                          "Aww... there's no transaction",
+                          style: blackTextStyle.copyWith(fontWeight: medium),
+                        ),
                       ],
                     );
                   }
@@ -384,19 +398,22 @@ class _HomePageState extends State<HomePage> {
   Widget _categoriesItemSection() {
     return SliverPadding(
       padding: EdgeInsets.only(
-          left: defaultMargin, right: defaultMargin, bottom: 60),
+        left: defaultMargin,
+        right: defaultMargin,
+        bottom: 60,
+      ),
       sliver: BlocBuilder<TransactionCubit, TransactionState>(
         builder: (context, state) {
           if (state is TransactionLoading) {
             return _buildLoadingGrid();
           } else if (state is TransactionSuccess) {
             final categories = selectedMenu == "All"
-                ? (state.categoryTransaction as CategoriesModelProps).data
-                : (state.categoryTransaction as CategoriesModelProps)
-                    .data
-                    .where(
-                        (item) => item.typeName == selectedMenu.toLowerCase())
-                    .toList();
+                ? state.categoryTransaction.data
+                : state.categoryTransaction.data
+                      .where(
+                        (item) => item.typeName == selectedMenu.toLowerCase(),
+                      )
+                      .toList();
             return _buildCategoryGrid(categories);
           }
           return _buildErrorGrid();
@@ -406,30 +423,30 @@ class _HomePageState extends State<HomePage> {
   }
 
   SliverGrid _buildLoadingGrid() => SliverGrid(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 15,
-          crossAxisSpacing: 15,
-          childAspectRatio: 1,
-        ),
-        delegate: SliverChildBuilderDelegate(
-          (context, index) => const CategoryBoxLoading(),
-          childCount: 4,
-        ),
-      );
+    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 2,
+      mainAxisSpacing: 15,
+      crossAxisSpacing: 15,
+      childAspectRatio: 1,
+    ),
+    delegate: SliverChildBuilderDelegate(
+      (context, index) => const CategoryBoxLoading(),
+      childCount: 4,
+    ),
+  );
 
   SliverGrid _buildErrorGrid() => SliverGrid(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 15,
-          crossAxisSpacing: 15,
-          childAspectRatio: 1,
-        ),
-        delegate: SliverChildBuilderDelegate(
-          (context, index) => const CategoryErrorItem(),
-          childCount: 4,
-        ),
-      );
+    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 2,
+      mainAxisSpacing: 15,
+      crossAxisSpacing: 15,
+      childAspectRatio: 1,
+    ),
+    delegate: SliverChildBuilderDelegate(
+      (context, index) => const CategoryErrorItem(),
+      childCount: 4,
+    ),
+  );
 
   SliverGrid _buildCategoryGrid(List<CategoryDaum> categories) {
     return SliverGrid(
@@ -439,56 +456,63 @@ class _HomePageState extends State<HomePage> {
         crossAxisSpacing: 15,
         childAspectRatio: 1,
       ),
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          final data = categories[index];
-          return GestureDetector(
-            onTap: () => Navigator.of(context).push(
-              createRoute(DetailCategoryPage(
-                title: data.category,
-                typeName: data.typeName,
-              )),
+      delegate: SliverChildBuilderDelegate((context, index) {
+        final data = categories[index];
+        return GestureDetector(
+          onTap: () => Navigator.of(context).push(
+            createRoute(
+              DetailCategoryPage(title: data.category, typeName: data.typeName),
             ),
-            child: Container(
-              height: 150,
-              padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                color: kBaseColors,
-                borderRadius: BorderRadius.circular(10),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
-                    spreadRadius: .5,
-                    blurRadius: 15,
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Image.asset(
-                    "assets/${data.category.replaceAll(" ", "").toLowerCase()}_pulsar.png",
+          ),
+          child: Container(
+            height: 150,
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(
+              color: kBaseColors,
+              borderRadius: BorderRadius.circular(10),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  spreadRadius: .5,
+                  blurRadius: 15,
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Image.asset(
+                  "assets/${data.category.replaceAll(" ", "").toLowerCase()}_pulsar.png",
+                  height: 60,
+                  width: 60,
+                  // Kategori baru dari server yang belum punya ikon
+                  // tidak boleh membuat UI error.
+                  errorBuilder: (context, error, stackTrace) => Image.asset(
+                    'assets/other_pulsar.png',
                     height: 60,
                     width: 60,
                   ),
-                  const Spacer(),
-                  Text(
-                    toTitleCase(data.category),
-                    style: blackTextStyle.copyWith(
-                        fontSize: 16, fontWeight: semibold),
+                ),
+                const Spacer(),
+                Text(
+                  toTitleCase(data.category),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: blackTextStyle.copyWith(
+                    fontSize: 16,
+                    fontWeight: semibold,
                   ),
-                  Text(
-                    formatCurrency(data.totalAmount),
-                    style: greyTextStyle.copyWith(fontSize: 16),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
+                ),
+                Text(
+                  formatCurrency(data.totalAmount),
+                  style: greyTextStyle.copyWith(fontSize: 16),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
-          );
-        },
-        childCount: categories.length,
-      ),
+          ),
+        );
+      }, childCount: categories.length),
     );
   }
 }
