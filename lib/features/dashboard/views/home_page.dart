@@ -1,22 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:tracking/cubit/user/user_cubit.dart';
-import 'package:tracking/failed_item/balance_info_failed.dart';
-import 'package:tracking/failed_item/transaction_item_failed.dart';
-import 'package:tracking/models/categories_model.dart';
-import 'package:tracking/pages/dashboard/cubit/transaction_cubit.dart';
-import 'package:tracking/pages/dashboard/cubit/wallet_cubit.dart';
-import 'package:tracking/pages/dashboard/detail_category_page.dart';
-import 'package:tracking/pages/form/cashflow/form_cashflow_page.dart';
-import 'package:tracking/skelaton/balance_info_loading.dart';
-import 'package:tracking/skelaton/category_box_loading.dart';
-import 'package:tracking/skelaton/transaction_square_loading.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/utils/custom_widget.dart';
-import 'package:tracking/utils/others.dart';
-import 'package:tracking/widgets/category_error_item.dart';
-import 'package:tracking/widgets/notification_navigation_item.dart';
-import 'package:tracking/widgets/transaction_item.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/utils/formatters.dart';
+import 'package:tracking/core/utils/page_route.dart';
+import 'package:tracking/core/widgets/category_error_item.dart';
+import 'package:tracking/features/dashboard/views/detail_category_page.dart';
+import 'package:tracking/features/dashboard/widgets/balance_info_failed.dart';
+import 'package:tracking/features/dashboard/widgets/balance_info_loading.dart';
+import 'package:tracking/features/dashboard/widgets/category_box_loading.dart';
+import 'package:tracking/features/dashboard/widgets/transaction_item_failed.dart';
+import 'package:tracking/features/dashboard/widgets/transaction_square_loading.dart';
+import 'package:tracking/features/notification/widgets/notification_navigation_item.dart';
+import 'package:tracking/features/profile/view_models/user_view_model.dart';
+import 'package:tracking/features/transaction/models/categories_model.dart';
+import 'package:tracking/features/transaction/view_models/transaction_view_model.dart';
+import 'package:tracking/features/transaction/views/form_cashflow_page.dart';
+import 'package:tracking/features/transaction/widgets/transaction_item.dart';
+import 'package:tracking/features/wallet/view_models/wallet_view_model.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -128,7 +128,7 @@ class _HomePageState extends State<HomePage> {
       return Container(
         color: kBaseColors,
         padding: EdgeInsets.only(top: isCollapse ? 35 : 25, left: 20),
-        child: BlocBuilder<WalletCubit, WalletState>(
+        child: BlocBuilder<WalletViewModel, WalletState>(
           buildWhen: (prev, curr) => curr is! WalletLoading,
           builder: (context, state) {
             if (state is WalletLoading) {
@@ -209,7 +209,7 @@ class _HomePageState extends State<HomePage> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            BlocBuilder<UserCubit, UserState>(
+            BlocBuilder<UserViewModel, UserState>(
               builder: (context, state) {
                 if (state is UserSuccess) {
                   return CircleAvatar(
@@ -336,7 +336,7 @@ class _HomePageState extends State<HomePage> {
           ),
           SizedBox(
             height: 170,
-            child: BlocBuilder<TransactionCubit, TransactionState>(
+            child: BlocBuilder<TransactionViewModel, TransactionState>(
               builder: (context, state) {
                 if (state is TransactionLoading) {
                   return const Column(
@@ -402,7 +402,7 @@ class _HomePageState extends State<HomePage> {
         right: defaultMargin,
         bottom: 60,
       ),
-      sliver: BlocBuilder<TransactionCubit, TransactionState>(
+      sliver: BlocBuilder<TransactionViewModel, TransactionState>(
         builder: (context, state) {
           if (state is TransactionLoading) {
             return _buildLoadingGrid();

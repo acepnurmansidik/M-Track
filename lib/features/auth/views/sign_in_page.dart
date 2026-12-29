@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:tracking/cubit/page_cubit.dart';
-import 'package:tracking/pages/auth/cubit/auth_cubit.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/widgets/custom_textform_field_border.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/widgets/custom_textform_field_border.dart';
+import 'package:tracking/features/auth/view_models/auth_view_model.dart';
+import 'package:tracking/features/main/view_models/page_view_model.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SignInPage extends StatefulWidget {
@@ -106,10 +106,10 @@ class _SignInPageState extends State<SignInPage> {
   }
 
   Widget _buttonSubmit() {
-    return BlocConsumer<AuthCubit, AuthState>(
+    return BlocConsumer<AuthViewModel, AuthState>(
       listener: (context, state) {
         if (state is AuthLoginSuccess) {
-          context.read<PageCubit>().setPage(0);
+          context.read<PageViewModel>().setPage(0);
           Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
         } else if (state is AuthFailed) {
           ScaffoldMessenger.of(
@@ -128,7 +128,7 @@ class _SignInPageState extends State<SignInPage> {
           onTap: () {
             FocusScope.of(context).unfocus();
             if (_formKey.currentState?.validate() ?? false) {
-              context.read<AuthCubit>().signIn({
+              context.read<AuthViewModel>().signIn({
                 "email": emailController.text.trim(),
                 "password": passwordController.text,
               });

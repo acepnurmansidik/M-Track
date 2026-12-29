@@ -3,13 +3,13 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
-import 'package:tracking/pages/dashboard/cubit/transaction_cubit.dart';
-import 'package:tracking/pages/statistic/cubit/chart_categories_cubit.dart';
-import 'package:tracking/skelaton/category_list_loading.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/utils/others.dart';
-import 'package:tracking/widgets/category_error_item.dart';
-import 'package:tracking/widgets/category_item.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/utils/formatters.dart';
+import 'package:tracking/core/widgets/category_error_item.dart';
+import 'package:tracking/features/statistic/view_models/chart_categories_view_model.dart';
+import 'package:tracking/features/statistic/widgets/category_item.dart';
+import 'package:tracking/features/statistic/widgets/category_list_loading.dart';
+import 'package:tracking/features/transaction/view_models/transaction_view_model.dart';
 
 class ActivityPage extends StatefulWidget {
   const ActivityPage({super.key});
@@ -69,7 +69,7 @@ class _ActivityPageState extends State<ActivityPage> {
   @override
   void initState() {
     super.initState();
-    context.read<ChartCategoriesCubit>().fetchInitate("1Y");
+    context.read<ChartCategoriesViewModel>().fetchInitate("1Y");
   }
 
   @override
@@ -100,7 +100,7 @@ class _ActivityPageState extends State<ActivityPage> {
           setState(() {
             selectedIndexFilter = index;
           });
-          context.read<ChartCategoriesCubit>().fetchInitate(title);
+          context.read<ChartCategoriesViewModel>().fetchInitate(title);
         },
         child: Container(
           width: 65,
@@ -148,7 +148,7 @@ class _ActivityPageState extends State<ActivityPage> {
   Widget _chartCategorySection() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: BlocBuilder<ChartCategoriesCubit, ChartCategoriesState>(
+      child: BlocBuilder<ChartCategoriesViewModel, ChartCategoriesState>(
         builder: (context, state) {
           if (state is ChartCategoriesLoading) {
           } else if (state is ChartCategoriesSuccess) {
@@ -377,7 +377,7 @@ class _ActivityPageState extends State<ActivityPage> {
         children: [
           Text('Category', style: greyTextStyle.copyWith(fontSize: 14)),
           const SizedBox(height: 15),
-          BlocBuilder<TransactionCubit, TransactionState>(
+          BlocBuilder<TransactionViewModel, TransactionState>(
             builder: (context, state) {
               if (state is TransactionLoading) {
                 return const Column(

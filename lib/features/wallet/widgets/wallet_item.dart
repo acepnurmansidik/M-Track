@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:tracking/pages/cards/customize_wallet_page.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/utils/custom_widget.dart';
-import 'package:tracking/utils/others.dart';
-import 'package:tracking/utils/wallet_style.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/utils/formatters.dart';
+import 'package:tracking/core/utils/page_route.dart';
+import 'package:tracking/features/wallet/views/customize_wallet_page.dart';
+import 'package:tracking/features/wallet/widgets/wallet_style.dart';
 
 class WalletItem extends StatelessWidget {
   final int nominal;

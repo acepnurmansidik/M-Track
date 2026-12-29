@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:tracking/theme.dart';
+import 'package:tracking/core/theme/app_theme.dart';
 
 class CashflowLoading extends StatelessWidget {
   const CashflowLoading({super.key});

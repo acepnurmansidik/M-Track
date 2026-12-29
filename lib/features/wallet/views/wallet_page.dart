@@ -2,17 +2,17 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
-import 'package:tracking/cubit/user/user_cubit.dart';
-import 'package:tracking/pages/cards/wallet_balance_details.dart';
-import 'package:tracking/pages/cards/wallet_item.dart';
-import 'package:tracking/pages/dashboard/cubit/transaction_cubit.dart';
-import 'package:tracking/pages/dashboard/cubit/wallet_cubit.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/utils/custom_widget.dart';
-import 'package:tracking/utils/others.dart';
-import 'package:tracking/utils/wallet_style.dart';
-import 'package:tracking/widgets/notification_navigation_item.dart';
-import 'package:tracking/widgets/transaction_item.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/utils/formatters.dart';
+import 'package:tracking/core/utils/page_route.dart';
+import 'package:tracking/features/notification/widgets/notification_navigation_item.dart';
+import 'package:tracking/features/profile/view_models/user_view_model.dart';
+import 'package:tracking/features/transaction/view_models/transaction_view_model.dart';
+import 'package:tracking/features/transaction/widgets/transaction_item.dart';
+import 'package:tracking/features/wallet/view_models/wallet_view_model.dart';
+import 'package:tracking/features/wallet/views/wallet_balance_details.dart';
+import 'package:tracking/features/wallet/widgets/wallet_item.dart';
+import 'package:tracking/features/wallet/widgets/wallet_style.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class TypeDataChart {
@@ -73,7 +73,7 @@ class _WalletPageState extends State<WalletPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                BlocBuilder<UserCubit, UserState>(
+                BlocBuilder<UserViewModel, UserState>(
                   builder: (context, state) {
                     if (state is UserLoading) {
                     } else if (state is UserSuccess) {
@@ -152,7 +152,7 @@ class _WalletPageState extends State<WalletPage> {
       height: 200,
       child: Stack(
         children: [
-          BlocBuilder<WalletCubit, WalletState>(
+          BlocBuilder<WalletViewModel, WalletState>(
             builder: (context, state) {
               if (state is WalletLoading) {
               } else if (state is WalletSuccess) {
@@ -298,7 +298,7 @@ class _WalletPageState extends State<WalletPage> {
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: defaultMargin),
-      child: BlocBuilder<TransactionCubit, TransactionState>(
+      child: BlocBuilder<TransactionViewModel, TransactionState>(
         builder: (context, state) {
           if (state is TransactionLoading) {
           } else if (state is TransactionSuccess) {
@@ -354,7 +354,7 @@ class _WalletPageState extends State<WalletPage> {
           height: 230,
           margin: const EdgeInsets.only(bottom: 20, top: 10),
           width: (dChart.length * 60) + 50,
-          child: BlocBuilder<TransactionCubit, TransactionState>(
+          child: BlocBuilder<TransactionViewModel, TransactionState>(
             builder: (context, state) {
               if (state is TransactionLoading) {
               } else if (state is TransactionSuccess) {
@@ -563,7 +563,7 @@ class _WalletPageState extends State<WalletPage> {
           height: 500,
           child: SingleChildScrollView(
             scrollDirection: Axis.vertical,
-            child: BlocBuilder<TransactionCubit, TransactionState>(
+            child: BlocBuilder<TransactionViewModel, TransactionState>(
               builder: (context, state) {
                 if (state is TransactionLoading) {
                 } else if (state is TransactionSuccess) {

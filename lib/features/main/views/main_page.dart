@@ -2,19 +2,19 @@ import "dart:async";
 
 import "package:material_ui/material_ui.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
-import "package:tracking/cubit/action_delete/action_delete_cubit.dart";
-import "package:tracking/cubit/page_cubit.dart";
-import "package:tracking/cubit/user/user_cubit.dart";
-import "package:tracking/pages/auth/cubit/auth_cubit.dart";
-import "package:tracking/pages/cards/wallet_page.dart";
-import "package:tracking/pages/dashboard/cubit/transaction_cubit.dart";
-import "package:tracking/pages/dashboard/cubit/wallet_cubit.dart";
-import "package:tracking/pages/dashboard/home_page.dart";
-import "package:tracking/pages/setting/profile_page.dart";
-import "package:tracking/pages/statistic/activity_page.dart";
-import "package:tracking/pages/statistic/cubit/chart_categories_cubit.dart";
-import "package:tracking/theme.dart";
-import "package:tracking/widgets/custom_buttom_navbar.dart";
+import "package:tracking/core/theme/app_theme.dart";
+import "package:tracking/features/auth/view_models/auth_view_model.dart";
+import "package:tracking/features/dashboard/views/home_page.dart";
+import "package:tracking/features/main/view_models/page_view_model.dart";
+import "package:tracking/features/main/widgets/custom_buttom_navbar.dart";
+import "package:tracking/features/profile/view_models/user_view_model.dart";
+import "package:tracking/features/profile/views/profile_page.dart";
+import "package:tracking/features/statistic/view_models/chart_categories_view_model.dart";
+import "package:tracking/features/statistic/views/activity_page.dart";
+import "package:tracking/features/transaction/view_models/action_delete_view_model.dart";
+import "package:tracking/features/transaction/view_models/transaction_view_model.dart";
+import "package:tracking/features/wallet/view_models/wallet_view_model.dart";
+import "package:tracking/features/wallet/views/wallet_page.dart";
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -39,21 +39,21 @@ class _MainPageState extends State<MainPage> {
   void initState() {
     super.initState();
 
-    context.read<UserCubit>().fetchInitiate();
-    context.read<AuthCubit>().checkToken(context);
-    context.read<WalletCubit>().fetchUserWallet();
-    context.read<TransactionCubit>().fetchInitiate();
+    context.read<UserViewModel>().fetchInitiate();
+    context.read<AuthViewModel>().checkToken();
+    context.read<WalletViewModel>().fetchUserWallet();
+    context.read<TransactionViewModel>().fetchInitiate();
 
     // Listen transaction success to refresh data
-    final transactionCubit = context.read<TransactionCubit>();
-    _transactionSubscription = transactionCubit.stream.listen((state) {
+    final transactionViewModel = context.read<TransactionViewModel>();
+    _transactionSubscription = transactionViewModel.stream.listen((state) {
       if (state is TransactionActionSuccess) {
-        transactionCubit.fetchInitiate();
+        transactionViewModel.fetchInitiate();
       }
     });
 
-    // Listen ActionDeleteCubit to start timer when isActive true
-    _actionDeleteSubscription = context.read<ActionDeleteCubit>().stream.listen(
+    // Listen ActionDeleteViewModel to start timer when isActive true
+    _actionDeleteSubscription = context.read<ActionDeleteViewModel>().stream.listen(
       (state) {
         if (!mounted) return;
         if (state.isActive) {
@@ -94,18 +94,18 @@ class _MainPageState extends State<MainPage> {
           _timeCount = 5;
         });
 
-        final transactionCubit = context.read<TransactionCubit>();
-        final walletCubit = context.read<WalletCubit>();
-        final chartCategoriesCubit = context.read<ChartCategoriesCubit>();
+        final transactionViewModel = context.read<TransactionViewModel>();
+        final walletViewModel = context.read<WalletViewModel>();
+        final chartCategoriesViewModel = context.read<ChartCategoriesViewModel>();
 
         // Tunggu proses hapus selesai dulu baru refresh data,
         // agar data yang dihapus tidak muncul kembali.
-        await context.read<ActionDeleteCubit>().deleteData();
+        await context.read<ActionDeleteViewModel>().deleteData();
         if (!mounted) return;
 
-        transactionCubit.fetchInitiate();
-        walletCubit.fetchUserWallet();
-        chartCategoriesCubit.fetchInitate("1Y");
+        transactionViewModel.fetchInitiate();
+        walletViewModel.fetchUserWallet();
+        chartCategoriesViewModel.fetchInitate("1Y");
       } else {
         if (!mounted) return;
         setState(() {
@@ -126,30 +126,41 @@ class _MainPageState extends State<MainPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isActive = context.watch<ActionDeleteCubit>().state.isActive;
+    final isActive = context.watch<ActionDeleteViewModel>().state.isActive;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    return Scaffold(
-      backgroundColor: kBaseColors,
-      body: Stack(
-        children: [
-          SizedBox(
-            height:
-                MediaQuery.sizeOf(context).height - _navbarHeight - bottomInset,
-            width: double.infinity,
-            child: switch (context.watch<PageCubit>().state) {
-              0 => const HomePage(),
-              1 => const WalletPage(),
-              2 => const ActivityPage(),
-              _ => const ProfilePage(),
-            },
-          ),
-          const Align(
-            alignment: Alignment.bottomCenter,
-            child: CustomButtomNavbar(),
-          ),
-          if (isActive) _buildNotificationTimer(bottomInset),
-        ],
+    return BlocListener<AuthViewModel, AuthState>(
+      // Berlaku untuk logout dari profil maupun sesi yang tidak ditemukan.
+      listenWhen: (previous, current) => current is AuthSignOutToken,
+      listener: (context, state) => Navigator.pushNamedAndRemoveUntil(
+        context,
+        '/sign-in',
+        (route) => false,
+      ),
+      child: Scaffold(
+        backgroundColor: kBaseColors,
+        body: Stack(
+          children: [
+            SizedBox(
+              height:
+                  MediaQuery.sizeOf(context).height -
+                  _navbarHeight -
+                  bottomInset,
+              width: double.infinity,
+              child: switch (context.watch<PageViewModel>().state) {
+                0 => const HomePage(),
+                1 => const WalletPage(),
+                2 => const ActivityPage(),
+                _ => const ProfilePage(),
+              },
+            ),
+            const Align(
+              alignment: Alignment.bottomCenter,
+              child: CustomButtomNavbar(),
+            ),
+            if (isActive) _buildNotificationTimer(bottomInset),
+          ],
+        ),
       ),
     );
   }
@@ -159,7 +170,7 @@ class _MainPageState extends State<MainPage> {
       alignment: Alignment.bottomCenter,
       child: GestureDetector(
         onTap: () {
-          context.read<ActionDeleteCubit>().deactivate();
+          context.read<ActionDeleteViewModel>().deactivate();
           _cancelNotification();
         },
         child: Container(

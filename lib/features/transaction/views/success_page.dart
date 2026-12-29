@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
-import 'package:tracking/cubit/page_cubit.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/widgets/custom_button.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/widgets/custom_button.dart';
+import 'package:tracking/features/main/view_models/page_view_model.dart';
 
 class SuccessPage extends StatelessWidget {
   const SuccessPage({super.key});
@@ -48,7 +48,7 @@ class SuccessPage extends StatelessWidget {
                   margin: const EdgeInsets.only(left: 20, right: 20, top: 50),
                   widthBtn: 220,
                   onPressed: () {
-                    context.read<PageCubit>().setPage(0);
+                    context.read<PageViewModel>().setPage(0);
                     Navigator.pushNamedAndRemoveUntil(
                       context,
                       '/main',

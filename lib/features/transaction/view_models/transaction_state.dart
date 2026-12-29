@@ -1,4 +1,4 @@
-part of 'transaction_cubit.dart';
+part of 'transaction_view_model.dart';
 
 sealed class TransactionState extends Equatable {
   const TransactionState();

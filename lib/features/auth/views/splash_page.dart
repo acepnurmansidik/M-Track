@@ -1,7 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tracking/services/auth_service.dart';
+import 'package:tracking/features/auth/view_models/auth_view_model.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -20,21 +21,12 @@ class _SplashPageState extends State<SplashPage> {
   }
 
   Future<void> _redirect() async {
-    String? token;
-    try {
-      token = await AuthService.storage.read(key: AuthService.tokenKey);
-    } catch (_) {
-      // Data keystore/keychain korup (mis. setelah restore backup),
-      // anggap belum login daripada aplikasi tertahan di splash.
-      token = null;
-    }
-
+    final hasSession = await context.read<AuthViewModel>().hasSession();
     if (!mounted) return;
 
-    final hasToken = token != null && token.isNotEmpty;
     Navigator.pushNamedAndRemoveUntil(
       context,
-      hasToken ? '/main' : '/sign-in',
+      hasSession ? '/main' : '/sign-in',
       (route) => false,
     );
   }

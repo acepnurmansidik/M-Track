@@ -1,4 +1,4 @@
-import 'package:tracking/utils/http_helper.dart';
+import 'package:tracking/core/utils/json_parser.dart';
 
 class AuthModelDaum {
   final String sId;

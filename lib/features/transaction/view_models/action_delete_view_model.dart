@@ -1,11 +1,15 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:tracking/services/action_service.dart';
+import 'package:tracking/features/transaction/services/action_service.dart';
 
 part 'action_delete_state.dart';
 
-class ActionDeleteCubit extends Cubit<ActionDeleteState> {
-  ActionDeleteCubit() : super(const ActionDeleteInitial());
+class ActionDeleteViewModel extends Cubit<ActionDeleteState> {
+  ActionDeleteViewModel({ActionService? service})
+    : _service = service ?? ActionService(),
+      super(const ActionDeleteInitial());
+
+  final ActionService _service;
 
   void activate(String newPath) {
     emit(ActionDeleteInitial(isActive: true, path: newPath));
@@ -22,7 +26,7 @@ class ActionDeleteCubit extends Cubit<ActionDeleteState> {
     try {
       // isActive false agar listener tidak memulai ulang timer undo.
       emit(ActionDeleteLoading(isActive: false, path: path));
-      await ActionService().delete(path);
+      await _service.delete(path);
       if (isClosed) return;
       emit(const ActionDeleteSuccess(isActive: false, path: ''));
     } catch (e) {

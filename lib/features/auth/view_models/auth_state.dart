@@ -1,4 +1,4 @@
-part of 'auth_cubit.dart';
+part of 'auth_view_model.dart';
 
 sealed class AuthState extends Equatable {
   const AuthState();

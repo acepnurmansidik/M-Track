@@ -1,4 +1,4 @@
-part of 'wallet_cubit.dart';
+part of 'wallet_view_model.dart';
 
 sealed class WalletState extends Equatable {
   const WalletState();

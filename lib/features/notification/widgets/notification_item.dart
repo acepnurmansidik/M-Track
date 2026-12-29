@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/widgets/slide_edit_backgroud.dart';
-import 'package:tracking/widgets/slide_remove_backgroud.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/widgets/slide_edit_backgroud.dart';
+import 'package:tracking/core/widgets/slide_remove_backgroud.dart';
 
 class NotificationItem extends StatelessWidget {
   final String sId;

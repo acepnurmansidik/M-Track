@@ -2,19 +2,22 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:tracking/models/categories_model.dart';
-import 'package:tracking/models/transaction_model.dart';
-import 'package:tracking/services/transaction_service.dart';
+import 'package:tracking/features/transaction/models/categories_model.dart';
+import 'package:tracking/features/transaction/models/transaction_model.dart';
+import 'package:tracking/features/transaction/services/transaction_service.dart';
 
 part 'transaction_state.dart';
 
-class TransactionCubit extends Cubit<TransactionState> {
-  TransactionCubit() : super(TransactionInitial());
+class TransactionViewModel extends Cubit<TransactionState> {
+  TransactionViewModel({TransactionService? service})
+    : _service = service ?? TransactionService(),
+      super(TransactionInitial());
+
+  final TransactionService _service;
 
   Future<void> fetchInitiate() async {
     try {
       emit(TransactionLoading());
-      final service = TransactionService();
 
       // Ketiga request independen, jalankan paralel agar lebih cepat.
       final (
@@ -22,9 +25,9 @@ class TransactionCubit extends Cubit<TransactionState> {
         categoryTransaction,
         listItemTransaction,
       ) = await (
-        service.getPeriodeTransaction(),
-        service.getCategories(),
-        service.getTransactionList(),
+        _service.getPeriodeTransaction(),
+        _service.getCategories(),
+        _service.getTransactionList(),
       ).wait;
 
       if (isClosed) return;
@@ -44,7 +47,7 @@ class TransactionCubit extends Cubit<TransactionState> {
   Future<void> createTransaction(Map<String, String> body) async {
     try {
       emit(TransactionLoading());
-      await TransactionService().postTransaction(body);
+      await _service.postTransaction(body);
       if (isClosed) return;
       emit(TransactionActionSuccess());
     } catch (e) {
@@ -56,7 +59,7 @@ class TransactionCubit extends Cubit<TransactionState> {
   Future<void> updateTransaction(String id, Map<String, String> body) async {
     try {
       emit(TransactionLoading());
-      await TransactionService().putTransaction(id, body);
+      await _service.putTransaction(id, body);
       if (isClosed) return;
       emit(TransactionActionSuccess());
     } catch (e) {

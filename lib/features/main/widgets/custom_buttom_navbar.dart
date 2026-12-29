@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:tracking/cubit/page_cubit.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/utils/others.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/utils/formatters.dart';
+import 'package:tracking/features/main/view_models/page_view_model.dart';
 
 class CustomButtomNavbar extends StatelessWidget {
   const CustomButtomNavbar({super.key});
@@ -11,7 +11,7 @@ class CustomButtomNavbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currentPage = context.watch<PageCubit>().state;
+    final currentPage = context.watch<PageViewModel>().state;
     final screenWidth = MediaQuery.sizeOf(context).width;
     // Ruang untuk home indicator iPhone / gesture bar Android (edge-to-edge).
     final bottomInset = MediaQuery.paddingOf(context).bottom;
@@ -22,7 +22,7 @@ class CustomButtomNavbar extends StatelessWidget {
 
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => context.read<PageCubit>().setPage(index),
+        onTap: () => context.read<PageViewModel>().setPage(index),
         child: SizedBox(
           height: _height,
           width: screenWidth / 5,

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:tracking/pages/notification_page.dart';
-import 'package:tracking/utils/custom_widget.dart';
+import 'package:tracking/core/utils/page_route.dart';
+import 'package:tracking/features/notification/views/notification_page.dart';
 
 class NotificationNavigationItem extends StatelessWidget {
   final bool isShowNotif;

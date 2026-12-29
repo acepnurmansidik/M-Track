@@ -1,17 +1,21 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:tracking/models/wallet_model.dart';
-import 'package:tracking/services/wallet_service.dart';
+import 'package:tracking/features/wallet/models/wallet_model.dart';
+import 'package:tracking/features/wallet/services/wallet_service.dart';
 
 part 'wallet_state.dart';
 
-class WalletCubit extends Cubit<WalletState> {
-  WalletCubit() : super(WalletInitial());
+class WalletViewModel extends Cubit<WalletState> {
+  WalletViewModel({WalletService? service})
+    : _service = service ?? WalletService(),
+      super(WalletInitial());
+
+  final WalletService _service;
 
   Future<void> fetchUserWallet() async {
     try {
       emit(WalletLoading());
-      final result = await WalletService().getAllWalletUser();
+      final result = await _service.getAllWalletUser();
       if (isClosed) return;
 
       if (result.data.isEmpty) {

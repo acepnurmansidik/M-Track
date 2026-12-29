@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:tracking/cubit/action_delete/action_delete_cubit.dart';
-import 'package:tracking/pages/detail_transaction_page.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/utils/custom_widget.dart';
-import 'package:tracking/utils/others.dart';
-import 'package:tracking/widgets/slide_edit_backgroud.dart';
-import 'package:tracking/widgets/slide_remove_backgroud.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/utils/formatters.dart';
+import 'package:tracking/core/utils/page_route.dart';
+import 'package:tracking/core/widgets/slide_edit_backgroud.dart';
+import 'package:tracking/core/widgets/slide_remove_backgroud.dart';
+import 'package:tracking/features/transaction/view_models/action_delete_view_model.dart';
+import 'package:tracking/features/transaction/views/detail_transaction_page.dart';
 
 class TransactionItem extends StatelessWidget {
   final String sId;
@@ -62,7 +62,7 @@ class TransactionItem extends StatelessWidget {
           if (direction == DismissDirection.endToStart) {
             // Dragged to the left
             // return cancelBtn(true, sId);
-            context.read<ActionDeleteCubit>().activate('/transaction/$sId');
+            context.read<ActionDeleteViewModel>().activate('/transaction/$sId');
             // Item tidak langsung dihapus dari list; penghapusan dilakukan
             // setelah countdown "Undo" di MainPage selesai.
             return false;

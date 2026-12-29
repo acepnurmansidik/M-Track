@@ -1,12 +1,12 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/utils/others.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/utils/formatters.dart';
 
 import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'dart:math' as math;
-import 'package:tracking/utils/wallet_style.dart';
+import 'package:tracking/features/wallet/widgets/wallet_style.dart';
 
 class CustomizeWalletPage extends StatefulWidget {
   const CustomizeWalletPage({super.key});

@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:tracking/cubit/reffparam/reffparam_cubit.dart';
-import 'package:tracking/models/transaction_model.dart';
-import 'package:tracking/pages/cards/wallet_item.dart';
-import 'package:tracking/pages/dashboard/cubit/transaction_cubit.dart';
-import 'package:tracking/pages/dashboard/cubit/wallet_cubit.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/utils/others.dart';
-import 'package:tracking/utils/wallet_style.dart';
-import 'package:tracking/widgets/custom_textform_field_underline.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/utils/formatters.dart';
+import 'package:tracking/core/widgets/custom_textform_field_underline.dart';
+import 'package:tracking/features/transaction/models/transaction_model.dart';
+import 'package:tracking/features/transaction/view_models/reffparam_view_model.dart';
+import 'package:tracking/features/transaction/view_models/transaction_view_model.dart';
+import 'package:tracking/features/wallet/view_models/wallet_view_model.dart';
+import 'package:tracking/features/wallet/widgets/wallet_item.dart';
+import 'package:tracking/features/wallet/widgets/wallet_style.dart';
 
 class FormCashflowPage extends StatefulWidget {
   final TransactionDaum? transaction;
@@ -47,11 +47,11 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
   @override
   void initState() {
     super.initState();
-    context.read<ReffparamCubit>().fetchReffParam();
+    context.read<ReffparamViewModel>().fetchReffParam();
 
     // Sebelumnya memakai `state.props[2]` yang crash (RangeError) jika
     // wallet belum berhasil dimuat.
-    final walletState = context.read<WalletCubit>().state;
+    final walletState = context.read<WalletViewModel>().state;
     if (walletState is WalletSuccess) {
       walletIdController.text = walletState.walleIdSelected;
     }
@@ -173,7 +173,7 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
       height: 200,
       child: Stack(
         children: [
-          BlocBuilder<WalletCubit, WalletState>(
+          BlocBuilder<WalletViewModel, WalletState>(
             builder: (context, state) {
               if (state is WalletLoading) {
                 return const Center(
@@ -259,7 +259,7 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
             width: MediaQuery.of(context).size.width,
             color: kGreyColor,
           ),
-          BlocBuilder<ReffparamCubit, ReffparamState>(
+          BlocBuilder<ReffparamViewModel, ReffparamState>(
             builder: (context, state) {
               if (state is ReffparamSuccess && state.data.data.isNotEmpty) {
                 // Jika typeIdController.text kosong, set ke nilai pertama
@@ -421,7 +421,7 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
   }
 
   Widget _authSection() {
-    return BlocConsumer<TransactionCubit, TransactionState>(
+    return BlocConsumer<TransactionViewModel, TransactionState>(
       listener: (context, state) {
         if (state is TransactionActionSuccess) {
           Navigator.pushNamedAndRemoveUntil(
@@ -453,11 +453,11 @@ class _FormCashflowPageState extends State<FormCashflowPage> {
                     };
 
                     if (typeIdController.text.isNotEmpty && !widget.isEdit) {
-                      context.read<TransactionCubit>().createTransaction(body);
+                      context.read<TransactionViewModel>().createTransaction(body);
                     } else if (typeIdController.text.isNotEmpty &&
                         widget.isEdit &&
                         widget.transaction != null) {
-                      context.read<TransactionCubit>().updateTransaction(
+                      context.read<TransactionViewModel>().updateTransaction(
                         widget.transaction!.sId,
                         body,
                       );

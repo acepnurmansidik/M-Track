@@ -1,4 +1,4 @@
-part of 'reffparam_cubit.dart';
+part of 'reffparam_view_model.dart';
 
 sealed class ReffparamState extends Equatable {
   const ReffparamState();

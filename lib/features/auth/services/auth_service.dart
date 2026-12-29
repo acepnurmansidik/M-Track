@@ -1,22 +1,12 @@
 import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:tracking/config/env.dart';
-import 'package:tracking/models/auth_model.dart';
-import 'package:tracking/utils/http_helper.dart';
+import 'package:tracking/core/network/http_helper.dart';
+import 'package:tracking/core/storage/session_storage.dart';
+import 'package:tracking/features/auth/models/auth_model.dart';
 
 class AuthService {
-  static const String tokenKey = 'token';
-
-  /// Satu instance secure storage untuk Android (Keystore) & iOS (Keychain).
-  static const FlutterSecureStorage storage = FlutterSecureStorage(
-    aOptions: AndroidOptions(),
-    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
-  );
-
   Future<void> authRegister(Map<String, String> body) async {
     String? token;
     try {
@@ -51,43 +41,16 @@ class AuthService {
       throw const HttpException('Token tidak ditemukan pada response login');
     }
 
-    await storage.write(key: tokenKey, value: auth.data.token);
+    await SessionStorage.writeToken(auth.data.token);
 
     return auth;
   }
 
-  Future<void> authLogOut(BuildContext context) async {
-    await storage.delete(key: tokenKey);
-    if (!context.mounted) return;
+  Future<void> authLogOut() => SessionStorage.deleteToken();
 
-    Navigator.pushNamedAndRemoveUntil(context, '/sign-in', (route) => false);
-  }
-
-  Future<void> authLoginChecked(BuildContext context) async {
-    final token = await storage.read(key: tokenKey);
-    if (token != null && token.isNotEmpty) return;
-    if (!context.mounted) return;
-
-    Navigator.pushNamedAndRemoveUntil(context, '/sign-in', (route) => false);
-  }
-
-  Future<Map<String, String>> authTokenHeaders(String contentType) async {
-    final token = await storage.read(key: tokenKey);
-    if (token == null || token.isEmpty) {
-      throw const HttpException('Sesi berakhir, silakan login kembali');
-    }
-
-    const apiKey = Env.apiKey;
-
-    final String typeHeader = switch (contentType) {
-      'json' => 'application/x-www-form-urlencoded; charset=utf-8',
-      _ => 'application/x-www-form-urlencoded; charset=utf-8',
-    };
-
-    return <String, String>{
-      'Content-Type': typeHeader,
-      'authorization': token,
-      'x-tracker-api-key': apiKey,
-    };
+  /// `true` jika ada token login yang tersimpan di perangkat.
+  Future<bool> hasSession() async {
+    final token = await SessionStorage.readToken();
+    return token != null && token.isNotEmpty;
   }
 }

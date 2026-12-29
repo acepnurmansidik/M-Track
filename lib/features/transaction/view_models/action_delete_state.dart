@@ -1,4 +1,4 @@
-part of 'action_delete_cubit.dart';
+part of 'action_delete_view_model.dart';
 
 class ActionDeleteState extends Equatable {
   final bool isActive;

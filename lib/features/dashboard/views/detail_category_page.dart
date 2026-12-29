@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:tracking/models/transaction_model.dart';
-import 'package:tracking/pages/dashboard/cubit/transaction_cubit.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/utils/others.dart';
-import 'package:tracking/widgets/transaction_item.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/utils/formatters.dart';
+import 'package:tracking/features/transaction/models/transaction_model.dart';
+import 'package:tracking/features/transaction/view_models/transaction_view_model.dart';
+import 'package:tracking/features/transaction/widgets/transaction_item.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 
 class ChartData {
@@ -72,7 +72,7 @@ class _DetailCategoryPageState extends State<DetailCategoryPage> {
     return Scaffold(
       appBar: _buildAppBar(),
       backgroundColor: kBaseColors,
-      body: BlocBuilder<TransactionCubit, TransactionState>(
+      body: BlocBuilder<TransactionViewModel, TransactionState>(
         builder: (context, state) {
           if (state is TransactionSuccess &&
               state.transactionPeriode.data.isNotEmpty) {

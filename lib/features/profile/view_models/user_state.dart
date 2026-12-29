@@ -1,4 +1,4 @@
-part of 'user_cubit.dart';
+part of 'user_view_model.dart';
 
 sealed class UserState extends Equatable {
   const UserState();

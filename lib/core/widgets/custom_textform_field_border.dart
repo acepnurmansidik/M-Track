@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/utils/others.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/utils/formatters.dart';
 
 class CustomTextformFieldBorder extends StatefulWidget {
   final TextEditingController controller;

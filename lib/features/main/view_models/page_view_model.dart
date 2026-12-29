@@ -1,7 +1,7 @@
 import 'package:bloc/bloc.dart';
 
-class PageCubit extends Cubit<int> {
-  PageCubit() : super(0);
+class PageViewModel extends Cubit<int> {
+  PageViewModel() : super(0);
 
   void setPage(int page) {
     emit(page);

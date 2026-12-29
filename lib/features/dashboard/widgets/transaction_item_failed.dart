@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/utils/others.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/utils/formatters.dart';
 
 class TransactionItemFailed extends StatelessWidget {
   final bool isIncome;

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/widgets/custom_textform_field_border.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/widgets/custom_textform_field_border.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});

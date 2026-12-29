@@ -1,18 +1,21 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:tracking/models/auth_model.dart';
-import 'package:tracking/services/auth_service.dart';
+import 'package:tracking/features/auth/models/auth_model.dart';
+import 'package:tracking/features/auth/services/auth_service.dart';
 
 part 'auth_state.dart';
 
-class AuthCubit extends Cubit<AuthState> {
-  AuthCubit() : super(AuthInitial());
+class AuthViewModel extends Cubit<AuthState> {
+  AuthViewModel({AuthService? service})
+    : _service = service ?? AuthService(),
+      super(AuthInitial());
+
+  final AuthService _service;
 
   Future<void> signup(Map<String, String> body) async {
     try {
       emit(AuthLoading());
-      await AuthService().authRegister(body);
+      await _service.authRegister(body);
       emit(AuthRegisterSuccess());
     } catch (e) {
       emit(AuthFailed(e.toString()));
@@ -22,27 +25,40 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> signIn(Map<String, String> body) async {
     try {
       emit(AuthLoading());
-      final auth = await AuthService().authLogin(body);
+      final auth = await _service.authLogin(body);
       emit(AuthLoginSuccess(auth));
     } catch (e) {
       emit(AuthFailed(e.toString()));
     }
   }
 
-  Future<void> checkToken(BuildContext context) async {
+  /// Dipakai splash untuk menentukan halaman awal.
+  Future<bool> hasSession() async {
+    try {
+      return await _service.hasSession();
+    } catch (_) {
+      // Data keystore/keychain korup (mis. setelah restore backup),
+      // anggap belum login daripada aplikasi tertahan di splash.
+      return false;
+    }
+  }
+
+  /// Emit [AuthSignOutToken] jika tidak ada sesi, sehingga View bisa
+  /// mengarahkan pengguna ke halaman login.
+  Future<void> checkToken() async {
     try {
       emit(AuthLoading());
-      await AuthService().authLoginChecked(context);
-      emit(AuthCheckToken());
+      final hasSession = await _service.hasSession();
+      emit(hasSession ? AuthCheckToken() : AuthSignOutToken());
     } catch (e) {
       emit(AuthFailed(e.toString()));
     }
   }
 
-  Future<void> signOut(BuildContext context) async {
+  Future<void> signOut() async {
     try {
       emit(AuthLoading());
-      await AuthService().authLogOut(context);
+      await _service.authLogOut();
       emit(AuthSignOutToken());
     } catch (e) {
       emit(AuthFailed(e.toString()));

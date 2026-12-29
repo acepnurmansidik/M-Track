@@ -1,4 +1,4 @@
-part of 'chart_categories_cubit.dart';
+part of 'chart_categories_view_model.dart';
 
 sealed class ChartCategoriesState extends Equatable {
   const ChartCategoriesState();

@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:tracking/cubit/user/user_cubit.dart';
-import 'package:tracking/pages/auth/cubit/auth_cubit.dart';
-import 'package:tracking/pages/setting/security_change_pin_page.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/utils/custom_widget.dart';
-import 'package:tracking/utils/others.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/utils/formatters.dart';
+import 'package:tracking/core/utils/page_route.dart';
+import 'package:tracking/features/auth/view_models/auth_view_model.dart';
+import 'package:tracking/features/profile/view_models/user_view_model.dart';
+import 'package:tracking/features/profile/views/security_change_pin_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -54,7 +54,7 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget _titleSection() {
     return Container(
       margin: const EdgeInsets.only(bottom: 20, top: 40),
-      child: BlocBuilder<UserCubit, UserState>(
+      child: BlocBuilder<UserViewModel, UserState>(
         builder: (context, state) {
           if (state is UserLoading) {
             return Column(
@@ -421,8 +421,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _authSection() {
-    return BlocConsumer<AuthCubit, AuthState>(
-      listener: (context, state) {},
+    return BlocBuilder<AuthViewModel, AuthState>(
       builder: (context, state) {
         return Container(
           height: 55,
@@ -436,7 +435,7 @@ class _ProfilePageState extends State<ProfilePage> {
             borderRadius: BorderRadius.circular(50),
             onTap: state is AuthLoading
                 ? null
-                : () => context.read<AuthCubit>().signOut(context),
+                : () => context.read<AuthViewModel>().signOut(),
             child: Center(
               child: Text(
                 "Log Out",

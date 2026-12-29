@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/widgets/notification_item.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/features/notification/widgets/notification_item.dart';
 
 class NotificationPage extends StatefulWidget {
   const NotificationPage({super.key});

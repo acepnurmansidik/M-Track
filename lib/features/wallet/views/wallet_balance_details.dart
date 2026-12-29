@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:tracking/pages/dashboard/cubit/transaction_cubit.dart';
-import 'package:tracking/pages/dashboard/cubit/wallet_cubit.dart';
-import 'package:tracking/theme.dart';
-import 'package:tracking/utils/others.dart';
-import 'package:tracking/widgets/transaction_item.dart';
+import 'package:tracking/core/theme/app_theme.dart';
+import 'package:tracking/core/utils/formatters.dart';
+import 'package:tracking/features/transaction/view_models/transaction_view_model.dart';
+import 'package:tracking/features/transaction/widgets/transaction_item.dart';
+import 'package:tracking/features/wallet/view_models/wallet_view_model.dart';
 
 class WalletBalanceDetails extends StatefulWidget {
   const WalletBalanceDetails({super.key});
@@ -84,7 +84,7 @@ class _WalletBalanceDetailsState extends State<WalletBalanceDetails> {
               ),
             ),
           ),
-          BlocBuilder<WalletCubit, WalletState>(
+          BlocBuilder<WalletViewModel, WalletState>(
             builder: (context, state) {
               if (state is WalletLoading) {
               } else if (state is WalletSuccess) {
@@ -156,7 +156,7 @@ class _WalletBalanceDetailsState extends State<WalletBalanceDetails> {
         minChildSize: 0.65,
         maxChildSize: 1,
         builder: (context, scrollController) {
-          return BlocBuilder<TransactionCubit, TransactionState>(
+          return BlocBuilder<TransactionViewModel, TransactionState>(
             builder: (context, state) {
               if (state is TransactionLoading) {
                 return Container(

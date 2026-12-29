@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:tracking/theme.dart';
+import 'package:tracking/core/theme/app_theme.dart';
 
 class CustomNotif extends StatelessWidget {
   final String errMsg;
